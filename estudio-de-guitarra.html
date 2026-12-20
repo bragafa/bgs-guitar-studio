@@ -881,6 +881,11 @@
   .esc-dot-tonica{background:#e5484d}.esc-dot-nota{background:var(--amber)}.esc-dot-blue{background:#3e8ef7}
   .esc-train{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .esc-train input[type="range"]{flex:1 1 140px;min-width:120px}
+  /* compartilhar (v1.5.4) */
+  .share-btn{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:6px 12px;border-radius:999px;border:1px solid var(--amber-dim);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;vertical-align:middle}
+  .share-btn:hover{border-color:var(--amber)}
+  .share-btn svg{width:15px;height:15px}
+  .share-btn.is-copied{background:var(--amber);color:#141414}
 </style>
 </head>
 <body>
@@ -915,6 +920,10 @@
         </span>
         <span class="brand-sub">Braga's Guitar Studio</span>
       </span>
+      <button class="share-btn" id="share-bgs" type="button" aria-label="Compartilhar o BGS com outra pessoa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span id="share-bgs-label">Compartilhar</span>
+      </button>
     </h1>
     <div class="theme-row">
       <span class="theme-label" id="theme-label">Tema</span>
@@ -9690,7 +9699,67 @@ function escTocarSequencia() {
   $("esc-abrir-metronomo").addEventListener("click", () => switchTab("metronomo"));
   renderEscalas();
 })();
-window.__EG_TEST__ = { detectPitch, noteFromFreq, shifterRatioFor, createPitchShifter, renderShiftedFreq, renderShiftedBuffer, spectralPurity, envelopeStats, getPitchEngine: () => est.shifter ? est.shifter.engine() : null, pitchLabel, PATCHES, est, switchTab, setSpeed, setPitch, setCents, tuner, refreshTunDevices, updateInputLevel, importFromYouTube, handleFiles, cancelProcess, getProcState: () => procState, separateTrack, addBridgeResultTracks, getSeparationQuality: () => separationQuality, setSeparationQuality, blobToBase64, serializeProject, saveProjectNow, scheduleProjectSave, restoreSavedProject, clearSavedProject, projectRestorePromise, getProjectState: () => ({ restoring: projectRestoring, dirty: projectSaveDirty, saving: projectSaving }), openLibraryProject, newSong, renameLibraryProject, deleteLibraryProject, askDeleteLibraryProject, deriveSongTitle, cleanSongTitle, renderLibrary, getLibraryState: () => ({ currentId: currentProjectId, currentName: currentProjectName, items: libraryItems.map((i) => Object.assign({}, i)), switching: librarySwitching }), getWaveDrag: () => waveDrag, waveHit, normalizeAllTracks, duplicateTracks, removeDuplicateTracks, addTrackBuffer, duplicateTrackKey, trackDuplicateKey, canonicalTrackName, dedupeTracksInPlace, tracksAreDuplicates, dedupeSavedFaixas, askRemoveDuplicates, patchChain, patchChainText, loadMarcacoesFromServer, postMarcacoes, scheduleMarcacoesSync, cat, getMarcacoesSyncState: () => ({ available: marcacoesSync.available, loaded: marcacoesSync.loaded, importados: Array.from(cat.imported).sort((a, b) => a - b) }), getHeartbeatCount: () => heartbeatCount, pingBridge, waitForBridgeReconnect, sendHeartbeat, getBridgeState: () => ({ online: bridgeOnline, version: bridgeVersion, localMode: bridgeLocalMode, errorTarget: bridgeErrorTarget, retryAction: bridgeRetryAction, offlineSince: bridgeOfflineSince, tokenRejected: bridgeTokenRejected }), mergeDriveSync, driveSyncNow, loadCursosTab, openCurso, openAula, closeCurso, mergeCursosProgresso, cursosProgressoSnapshot, backupData, importBackupData, saveAulaProgresso, getCursosState: () => ({ pasta: cur.pasta, cursos: cur.cursos.map((c) => ({ nome: c.nome, aulas: c.aulas.length })), cursoIdx: cur.cursoIdx, aulaIdx: cur.aulaIdx, arquivo: cur.arquivo, listaCarregada: cur.listaCarregada, progresso: cursosProgressoSnapshot() }), driveConnect, setDriveClientId, driveSettingsSnapshot, getDriveState: () => ({ clientId: driveState.clientId, defaultClientId: DEFAULT_DRIVE_CLIENT_ID, connected: !!driveState.token, connectedOnce: driveState.connectedOnce, settingsAt: driveState.settingsAt, lastSyncAt: driveState.lastSyncAt, trackSettings: driveState.trackSettings }), met, startMet, stopMet, setMetBpm, setMetSig, metTap, applyMetSettings, metSettingsSnapshot, saveMetPreset, applyMetPreset, deleteMetPreset, saveMetNow, restoreMet, resetMetronome, renderEscalas, getEscalasState: () => ({ escala: escState.escala, tom: escState.tom, desenho: escState.desenho, janela: escJanela(), notas: escNotasNaJanela().notas.length, sequencia: escSequencia().map((n) => n.midi) }), getMetState: () => ({ on: met.on, bpm: met.bpm, bar: met.bar, beat: met.beat, sig: met.sig, beats: met.beats, denominator: met.denominator, accents: met.accents.slice(), subdivision: met.subdivision, swing: met.swing, sound: met.sound, volume: met.volume, flash: met.flash, keepPlaying: met.keepPlaying, ramp: Object.assign({}, met.ramp), silence: Object.assign({}, met.silence), presets: met.presets.map((p) => p.name), beatLog: met.beatLog.slice() }) };
+/* Compartilhar o BGS (v1.5.4): link de download do exe + instruções
+   prontas. O link vigente vem de versao.json no repositório (campo
+   downloadExe), para continuar válido quando o arquivo hospedado
+   trocar; sem rede, usa o último link conhecido embutido. */
+const SHARE_EXE_FALLBACK = "https://muse.ai/files/937451416112856/2411598316264344/0nz3fgn2qcivx39q717ma7zf/EstudioDeGuitarra-v1.5.4.exe";
+async function shareExeUrl() {
+  try {
+    const res = await fetch(
+      "https://raw.githubusercontent.com/bragafa/bgs-guitar-studio/main/versao.json",
+      { cache: "no-store" });
+    const data = await res.json();
+    if (data && typeof data.downloadExe === "string" && /^https:\/\//.test(data.downloadExe))
+      return data.downloadExe;
+  } catch (e) { /* sem rede: cai no embutido */ }
+  return SHARE_EXE_FALLBACK;
+}
+function shareTexto(url) {
+  return "BGS — Braga's Guitar Studio v" + APP_VERSION +
+    " (estúdio de stems, metrônomo, escalas, cursos, presets Zoom G1Xon e afinador)\n\n" +
+    "Baixe o instalador para Windows:\n" + url + "\n\n" +
+    "Como instalar: clique no EstudioDeGuitarra-v" + APP_VERSION +
+    ".exe uma vez — ele se instala sozinho em C:\\BGS\\EstudioDeGuitarra, cria o atalho na área de trabalho e abre o app. " +
+    "Na primeira abertura ele baixa o necessário para separar stems (pode demorar alguns minutos); depois funciona offline.\n" +
+    "Se o Windows mostrar a tela azul do SmartScreen (\"O Windows protegeu o computador\"), clique em \"Mais informações\" e depois em \"Executar assim mesmo\" — é porque o programa não tem assinatura digital paga.\n" +
+    "Os cursos em vídeo são locais: a aba Cursos lê os vídeos de uma pasta do seu próprio computador, nada é enviado para a internet. " +
+    "As músicas separadas ficam salvas em disco, na pasta do app.";
+}
+async function compartilharBgs() {
+  const btn = $("share-bgs");
+  const label = $("share-bgs-label");
+  const original = label.textContent;
+  label.textContent = "Preparando…";
+  btn.disabled = true;
+  try {
+    const url = await shareExeUrl();
+    if (!url) throw new Error("sem link");
+    const texto = shareTexto(url);
+    if (navigator.share) {
+      await navigator.share({ title: "BGS — Braga's Guitar Studio", text: texto, url });
+      label.textContent = original;
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      btn.classList.add("is-copied");
+      label.textContent = "Copiado! Cole onde quiser";
+      setTimeout(() => { btn.classList.remove("is-copied"); label.textContent = original; }, 3500);
+    } else {
+      window.prompt("Copie o texto para compartilhar o BGS:", texto);
+      label.textContent = original;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") { label.textContent = original; }
+    else {
+      label.textContent = "Não consegui — tente de novo";
+      setTimeout(() => { label.textContent = original; }, 3500);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+$("share-bgs").addEventListener("click", compartilharBgs);
+window.__EG_TEST__ = { detectPitch, noteFromFreq, shifterRatioFor, createPitchShifter, renderShiftedFreq, renderShiftedBuffer, spectralPurity, envelopeStats, getPitchEngine: () => est.shifter ? est.shifter.engine() : null, pitchLabel, PATCHES, est, switchTab, setSpeed, setPitch, setCents, tuner, refreshTunDevices, updateInputLevel, importFromYouTube, handleFiles, cancelProcess, getProcState: () => procState, separateTrack, addBridgeResultTracks, getSeparationQuality: () => separationQuality, setSeparationQuality, blobToBase64, serializeProject, saveProjectNow, scheduleProjectSave, restoreSavedProject, clearSavedProject, projectRestorePromise, getProjectState: () => ({ restoring: projectRestoring, dirty: projectSaveDirty, saving: projectSaving }), openLibraryProject, newSong, renameLibraryProject, deleteLibraryProject, askDeleteLibraryProject, deriveSongTitle, cleanSongTitle, renderLibrary, getLibraryState: () => ({ currentId: currentProjectId, currentName: currentProjectName, items: libraryItems.map((i) => Object.assign({}, i)), switching: librarySwitching }), getWaveDrag: () => waveDrag, waveHit, normalizeAllTracks, duplicateTracks, removeDuplicateTracks, addTrackBuffer, duplicateTrackKey, trackDuplicateKey, canonicalTrackName, dedupeTracksInPlace, tracksAreDuplicates, dedupeSavedFaixas, askRemoveDuplicates, patchChain, patchChainText, loadMarcacoesFromServer, postMarcacoes, scheduleMarcacoesSync, cat, getMarcacoesSyncState: () => ({ available: marcacoesSync.available, loaded: marcacoesSync.loaded, importados: Array.from(cat.imported).sort((a, b) => a - b) }), getHeartbeatCount: () => heartbeatCount, pingBridge, waitForBridgeReconnect, sendHeartbeat, getBridgeState: () => ({ online: bridgeOnline, version: bridgeVersion, localMode: bridgeLocalMode, errorTarget: bridgeErrorTarget, retryAction: bridgeRetryAction, offlineSince: bridgeOfflineSince, tokenRejected: bridgeTokenRejected }), mergeDriveSync, driveSyncNow, loadCursosTab, openCurso, openAula, closeCurso, mergeCursosProgresso, cursosProgressoSnapshot, backupData, importBackupData, saveAulaProgresso, getCursosState: () => ({ pasta: cur.pasta, cursos: cur.cursos.map((c) => ({ nome: c.nome, aulas: c.aulas.length })), cursoIdx: cur.cursoIdx, aulaIdx: cur.aulaIdx, arquivo: cur.arquivo, listaCarregada: cur.listaCarregada, progresso: cursosProgressoSnapshot() }), driveConnect, setDriveClientId, driveSettingsSnapshot, getDriveState: () => ({ clientId: driveState.clientId, defaultClientId: DEFAULT_DRIVE_CLIENT_ID, connected: !!driveState.token, connectedOnce: driveState.connectedOnce, settingsAt: driveState.settingsAt, lastSyncAt: driveState.lastSyncAt, trackSettings: driveState.trackSettings }), met, startMet, stopMet, setMetBpm, setMetSig, metTap, applyMetSettings, metSettingsSnapshot, saveMetPreset, applyMetPreset, deleteMetPreset, saveMetNow, restoreMet, resetMetronome, compartilharBgs, shareTexto, renderEscalas, getEscalasState: () => ({ escala: escState.escala, tom: escState.tom, desenho: escState.desenho, janela: escJanela(), notas: escNotasNaJanela().notas.length, sequencia: escSequencia().map((n) => n.midi) }), getMetState: () => ({ on: met.on, bpm: met.bpm, bar: met.bar, beat: met.beat, sig: met.sig, beats: met.beats, denominator: met.denominator, accents: met.accents.slice(), subdivision: met.subdivision, swing: met.swing, sound: met.sound, volume: met.volume, flash: met.flash, keepPlaying: met.keepPlaying, ramp: Object.assign({}, met.ramp), silence: Object.assign({}, met.silence), presets: met.presets.map((p) => p.name), beatLog: met.beatLog.slice() }) };
 </script>
 </body>
 </html>
