@@ -904,6 +904,47 @@
   .share-btn:hover{border-color:var(--amber)}
   .share-btn svg{width:15px;height:15px}
   .share-btn.is-copied{background:var(--amber);color:#141414}
+
+  /* ---------- v1.5.6: painel com tom próprio + limpeza visual ---------- */
+  .card{border-color:color-mix(in srgb,var(--line) 55%,transparent);box-shadow:none}
+  .btn{background:var(--panel);border-color:var(--line)}
+  .btn:hover{border-color:var(--line2);background:var(--panel2)}
+  .btn-primary{background:var(--amber);border-color:var(--amber)}
+  .btn-primary:hover{background:var(--amber-hover);border-color:var(--amber-hover)}
+  .btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+  .tab-btn{border-color:transparent;background:transparent}
+  .tab-btn[aria-selected="true"]{background:var(--panel);border-color:color-mix(in srgb,var(--line) 60%,transparent)}
+  .transport-bar{border-color:color-mix(in srgb,var(--line) 55%,transparent);box-shadow:0 6px 18px rgba(22,32,44,.10)}
+  .t-btn{border-color:var(--line);background:var(--panel)}
+  a{color:var(--amber-text)}
+  /* painel à esquerda: fundo escuro âmbar, distinto do resto */
+  .est-side{
+    background:linear-gradient(180deg,#2b2113,#211a10);
+    border:1px solid #4a3a1e;border-radius:16px;
+    padding:12px 12px 4px;color:#f3e9d2;
+  }
+  .est-side .ajustes-head{color:#f2b33d;margin-top:0}
+  .est-side .card{background:rgba(255,255,255,.045);border-color:rgba(242,179,61,.16);color:#f3e9d2}
+  .est-side .card h3,.est-side .pitch-fine-label{color:#d8c49a}
+  .est-side .hint{color:#c9b992}
+  .est-side .hint strong{color:#f3e9d2}
+  .est-side .val{color:#f2b33d}
+  .est-side .scale{color:#a89268}
+  .est-side .btn{background:rgba(255,255,255,.06);border-color:rgba(242,179,61,.25);color:#f3e9d2}
+  .est-side .btn:hover{background:rgba(255,255,255,.12);border-color:rgba(242,179,61,.5)}
+  .est-side .btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+  .est-side select,.est-side input[type="number"]{background:rgba(0,0,0,.35);border-color:rgba(242,179,61,.3);color:#f3e9d2}
+  .est-side input[type="range"]::-webkit-slider-runnable-track{background:rgba(242,179,61,.35)}
+  .est-side input[type="range"]::-moz-range-track{background:rgba(242,179,61,.35)}
+  .est-side input[type="range"]::-webkit-slider-thumb{border-color:#211a10}
+  .est-side .pitch-fine-head{border-top-color:rgba(242,179,61,.18)}
+  .est-side .led{background:rgba(255,255,255,.07);border-color:rgba(242,179,61,.3)}
+  /* velocidade na barra flutuante */
+  .t-speed{display:flex;align-items:center;gap:7px;margin-left:6px}
+  .t-speed label{font-size:12.5px;font-weight:650;color:var(--muted);white-space:nowrap}
+  .t-speed input[type="range"]{width:110px;height:38px}
+  .t-speed .val{font-size:14px;min-width:52px}
+  @media(max-width:760px){.t-speed{flex-basis:100%;justify-content:center;margin-left:0}.t-speed input[type="range"]{width:150px}}
 </style>
 </head>
 <body>
@@ -1173,6 +1214,9 @@
 
     <div class="transport-bar" role="group" aria-label="Transporte">
       <div class="transport">
+        <button class="t-btn" id="est-start" type="button" aria-label="Voltar ao início da música" title="Início da música">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14"/><path d="M19 5l-9 7 9 7z" fill="currentColor" stroke="none"/></svg>
+        </button>
         <button class="t-btn" id="est-back" type="button" aria-label="Voltar 5 segundos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L5 12l6 7M19 5l-6 7 6 7"/></svg>
         </button>
@@ -1186,6 +1230,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l6 7-6 7M5 5l6 7-6 7"/></svg>
         </button>
         <div class="time-box"><span id="est-time-current">0:00.0</span> <span class="tot">/ <span id="est-time-total">0:00</span></span></div>
+        <div class="t-speed">
+          <label for="est-speed-bar">Velocidade</label>
+          <input type="range" id="est-speed-bar" min="0.25" max="1.5" step="0.01" value="1" aria-label="Velocidade de reprodução (barra de transporte)">
+          <span class="val" id="est-speed-bar-value">1,00×</span>
+        </div>
       </div>
     </div>
 
@@ -1880,7 +1929,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.5.5";
+const APP_VERSION = "1.5.6";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
@@ -5220,6 +5269,11 @@ $("est-play").addEventListener("click", () => { est.playing ? pauseTransport() :
 $("est-stop").addEventListener("click", () => stopTransport(false));
 $("est-back").addEventListener("click", () => seekTo(currentPosition() - 5));
 $("est-forward").addEventListener("click", () => seekTo(currentPosition() + 5));
+$("est-start").addEventListener("click", () => {
+  /* início da música mesmo com loop ligado: desliga o clamp do loop só neste salto */
+  const L = est.loop, was = L.enabled;
+  L.enabled = false; seekTo(0); L.enabled = was; updateTransportUI();
+});
 
 /* ---------- loop A–B ---------- */
 function restartIfPlaying() {
@@ -5281,6 +5335,8 @@ function setSpeed(v) {
   est.speed = clamp(Math.round(v * 100) / 100, 0.25, 1.5);
   $("est-speed").value = est.speed;
   $("est-speed-value").textContent = fmtNum(est.speed, 2) + "×";
+  const barSpeed = $("est-speed-bar");
+  if (barSpeed) { barSpeed.value = est.speed; $("est-speed-bar-value").textContent = fmtNum(est.speed, 2) + "×"; }
   if (est.playing) {
     est.position = pos;
     est.startedAt = est.ctx.currentTime;
@@ -5315,6 +5371,7 @@ function setPitch(semi, cents) {
 }
 function setCents(cents) { setPitch(est.semitones, cents); }
 $("est-speed").addEventListener("input", (e) => setSpeed(parseFloat(e.target.value)));
+$("est-speed-bar").addEventListener("input", (e) => setSpeed(parseFloat(e.target.value)));
 document.querySelectorAll("[data-speed]").forEach((b) =>
   b.addEventListener("click", () => setSpeed(parseFloat(b.dataset.speed))));
 $("est-pitch").addEventListener("input", (e) => setPitch(parseInt(e.target.value, 10)));
