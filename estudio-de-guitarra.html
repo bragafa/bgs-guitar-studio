@@ -207,6 +207,24 @@
   .dsp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
   @media(max-width:760px){.dsp-grid{grid-template-columns:1fr}}
   .dsp-grid .card{margin-top:0}
+  /* painel fixo à esquerda no Estúdio: velocidade, tom, metrônomo, volume geral */
+  .wrap{max-width:1240px}
+  .est-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
+  .est-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+  .est-side .ajustes-head{margin-top:0}
+  .est-side .dsp-grid{grid-template-columns:minmax(0,1fr);margin-top:10px}
+  .est-side .card{min-width:0;padding:13px}
+  .est-side .ctl-head{flex-wrap:wrap}
+  .est-side .preset-row .btn{flex:1 1 auto;padding-left:8px;padding-right:8px}
+  .est-side input[type=range]{width:100%}
+  .est-main{min-width:0}
+  .est-main>.card:first-child,.est-main>details.card:first-child{margin-top:0}
+  @media(max-width:900px){
+    .est-layout{grid-template-columns:1fr}
+    .est-side{position:static;max-height:none;overflow:visible;padding-right:0}
+    .est-side .dsp-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:760px){.est-side .dsp-grid{grid-template-columns:1fr}}
   .ctl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
   .ctl-head h3{margin:0}
   .preset-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
@@ -977,6 +995,67 @@
 
   <!-- ================= ESTÚDIO ================= -->
   <section class="panel" id="panel-estudio" role="tabpanel" aria-labelledby="tab-estudio">
+    <div class="est-layout">
+      <aside class="est-side" aria-label="Ajustes de estudo: velocidade, tom, metrônomo e volume geral">
+    <h2 class="ajustes-head">Ajustes de estudo</h2>
+    <div class="dsp-grid">
+      <div class="card">
+        <div class="ctl-head"><h3>Velocidade (sem mudar o tom)</h3><span class="val" id="est-speed-value">1,00×</span></div>
+        <input type="range" id="est-speed" min="0.25" max="1.5" step="0.01" value="1" aria-label="Velocidade de reprodução">
+        <div class="scale"><span>0,25×</span><span>1,00×</span><span>1,50×</span></div>
+        <div class="preset-row">
+          <button class="btn" type="button" data-speed="0.5">0,50×</button>
+          <button class="btn" type="button" data-speed="0.75">0,75×</button>
+          <button class="btn" type="button" data-speed="0.9">0,90×</button>
+          <button class="btn" type="button" data-speed="1">1,00×</button>
+          <button class="btn" type="button" data-speed="1.25">1,25×</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctl-head"><h3>Tom em tempo real</h3><span class="val" id="est-pitch-value" role="status">tom original</span></div>
+        <input type="range" id="est-pitch" min="-12" max="12" step="1" value="0" aria-label="Transposição em semitons">
+        <div class="scale"><span>−12 semitons</span><span>0</span><span>+12 semitons</span></div>
+        <div class="preset-row">
+          <button class="btn" type="button" id="est-pitch-down">−1 semitom</button>
+          <button class="btn" type="button" id="est-pitch-reset">Tom original</button>
+          <button class="btn" type="button" id="est-pitch-up">+1 semitom</button>
+        </div>
+        <div class="pitch-fine-head">
+          <span class="pitch-fine-label" id="est-cents-label">Ajuste fino</span>
+          <span class="val" id="est-cents-value">0 cents</span>
+        </div>
+        <input type="range" id="est-cents" min="-100" max="100" step="1" value="0" aria-label="Ajuste fino do tom em cents" aria-labelledby="est-cents-label">
+        <div class="scale"><span>−100 cents</span><span>0</span><span>+100 cents</span></div>
+        <div class="preset-row">
+          <button class="btn" type="button" id="est-cents-down">−10 cents</button>
+          <button class="btn" type="button" id="est-cents-up">+10 cents</button>
+        </div>
+        <p class="hint">Tom de todas as faixas, ao vivo, sem mudar a velocidade. Cents afinam com a guitarra.</p>
+      </div>
+      <div class="card">
+        <div class="ctl-head"><h3>Metrônomo</h3><span class="val"><span id="est-metro-bpm-value">100</span> BPM</span></div>
+        <div class="leds" id="est-metro-leds" aria-hidden="true"></div>
+        <input type="range" id="est-metro-bpm" min="40" max="220" step="1" value="100" aria-label="BPM do metrônomo">
+        <div class="metro-row">
+          <button class="btn btn-sm" id="est-metro-toggle" type="button" aria-pressed="false">Ligar</button>
+          <button class="btn btn-sm" id="est-metro-tap" type="button">Tap tempo</button>
+          <select id="est-metro-sig" aria-label="Compasso">
+            <option value="4" selected>4/4</option>
+            <option value="3">3/4</option>
+            <option value="6">6/8</option>
+          </select>
+          <input type="number" id="est-metro-bpm-number" min="40" max="220" value="100" aria-label="BPM exato">
+        </div>
+        <p class="hint">Metrônomo simples. Treino completo: aba <strong>Metrônomo</strong>.</p>
+      </div>
+      <div class="card">
+        <div class="ctl-head"><h3>Volume geral</h3><span class="val" id="est-master-value">90%</span></div>
+        <input type="range" id="est-master" min="0" max="1" step="0.01" value="0.9" aria-label="Volume geral">
+        <p class="hint">Solo (S) tem precedência sobre mudo (M).</p>
+      </div>
+    </div>
+      </aside>
+      <div class="est-main">
 
     <details class="card yt-card" id="est-yt-details">
       <summary>
@@ -1211,64 +1290,9 @@
       <p class="empty-box" id="est-empty">Nenhuma faixa ainda. Carregue arquivos, a demo ou importe pela ponte do YouTube.</p>
       <p class="kbd-hint">Teclado nesta aba: <kbd>Espaço</kbd> tocar/pausar · <kbd>A</kbd>/<kbd>B</kbd> marcar loop · <kbd>L</kbd> ligar loop · <kbd>←</kbd><kbd>→</kbd> ±5 s · <kbd>[</kbd>/<kbd>]</kbd> tom ∓/±1 semitom · <kbd>Shift</kbd>+<kbd>[</kbd>/<kbd>]</kbd> ajuste fino ∓/±10 cents</p>
     </div>
-    <h2 class="ajustes-head">Ajustes de estudo</h2>
-    <div class="dsp-grid">
-      <div class="card">
-        <div class="ctl-head"><h3>Velocidade (sem mudar o tom)</h3><span class="val" id="est-speed-value">1,00×</span></div>
-        <input type="range" id="est-speed" min="0.25" max="1.5" step="0.01" value="1" aria-label="Velocidade de reprodução">
-        <div class="scale"><span>0,25×</span><span>1,00×</span><span>1,50×</span></div>
-        <div class="preset-row">
-          <button class="btn" type="button" data-speed="0.5">0,50×</button>
-          <button class="btn" type="button" data-speed="0.75">0,75×</button>
-          <button class="btn" type="button" data-speed="0.9">0,90×</button>
-          <button class="btn" type="button" data-speed="1">1,00×</button>
-          <button class="btn" type="button" data-speed="1.25">1,25×</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="ctl-head"><h3>Tom em tempo real</h3><span class="val" id="est-pitch-value" role="status">tom original</span></div>
-        <input type="range" id="est-pitch" min="-12" max="12" step="1" value="0" aria-label="Transposição em semitons">
-        <div class="scale"><span>−12 semitons</span><span>0</span><span>+12 semitons</span></div>
-        <div class="preset-row">
-          <button class="btn" type="button" id="est-pitch-down">−1 semitom</button>
-          <button class="btn" type="button" id="est-pitch-reset">Tom original</button>
-          <button class="btn" type="button" id="est-pitch-up">+1 semitom</button>
-        </div>
-        <div class="pitch-fine-head">
-          <span class="pitch-fine-label" id="est-cents-label">Ajuste fino</span>
-          <span class="val" id="est-cents-value">0 cents</span>
-        </div>
-        <input type="range" id="est-cents" min="-100" max="100" step="1" value="0" aria-label="Ajuste fino do tom em cents" aria-labelledby="est-cents-label">
-        <div class="scale"><span>−100 cents</span><span>0</span><span>+100 cents</span></div>
-        <div class="preset-row">
-          <button class="btn" type="button" id="est-cents-down">−10 cents</button>
-          <button class="btn" type="button" id="est-cents-up">+10 cents</button>
-        </div>
-        <p class="hint">Tom de todas as faixas, ao vivo, sem mudar a velocidade. Cents afinam com a guitarra.</p>
-      </div>
-      <div class="card">
-        <div class="ctl-head"><h3>Metrônomo</h3><span class="val"><span id="est-metro-bpm-value">100</span> BPM</span></div>
-        <div class="leds" id="est-metro-leds" aria-hidden="true"></div>
-        <input type="range" id="est-metro-bpm" min="40" max="220" step="1" value="100" aria-label="BPM do metrônomo">
-        <div class="metro-row">
-          <button class="btn btn-sm" id="est-metro-toggle" type="button" aria-pressed="false">Ligar</button>
-          <button class="btn btn-sm" id="est-metro-tap" type="button">Tap tempo</button>
-          <select id="est-metro-sig" aria-label="Compasso">
-            <option value="4" selected>4/4</option>
-            <option value="3">3/4</option>
-            <option value="6">6/8</option>
-          </select>
-          <input type="number" id="est-metro-bpm-number" min="40" max="220" value="100" aria-label="BPM exato">
-        </div>
-        <p class="hint">Metrônomo simples. Treino completo: aba <strong>Metrônomo</strong>.</p>
-      </div>
-      <div class="card">
-        <div class="ctl-head"><h3>Volume geral</h3><span class="val" id="est-master-value">90%</span></div>
-        <input type="range" id="est-master" min="0" max="1" step="0.01" value="0.9" aria-label="Volume geral">
-        <p class="hint">Solo (S) tem precedência sobre mudo (M).</p>
+
       </div>
     </div>
-
   </section>
 
   <!-- ================= METRÔNOMO ================= -->
@@ -1856,7 +1880,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.5.4";
+const APP_VERSION = "1.5.5";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
