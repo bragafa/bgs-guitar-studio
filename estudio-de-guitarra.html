@@ -950,6 +950,41 @@
   .t-speed .val{font-size:14px;min-width:52px}
   @media(max-width:540px){.t-speed{flex-basis:100%;justify-content:center;margin-left:0}.t-speed input[type="range"]{width:150px}}
 
+
+  /* ---------- v1.6.0: metrônomo completo nas Escalas ---------- */
+  .esc-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
+  .esc-main{min-width:0}
+  .esc-main>.card:first-child{margin-top:0}
+  .esc-side .dsp-grid{grid-template-columns:minmax(0,1fr);margin-top:10px}
+  .esc-side .card{min-width:0;padding:13px}
+  .esc-side input[type=range]{width:100%}
+  .esc-met-flash{width:84px;height:84px;font-size:38px;margin:2px auto 6px;background:rgba(255,255,255,.06);border-color:rgba(242,179,61,.35);color:#f3e9d2}
+  .esc-side .met-bpm-row input[type="number"]{font-size:54px;color:#f2b33d;background:transparent;border:0;border-bottom:2px dashed rgba(242,179,61,.4);width:3.6ch}
+  .esc-side .met-bpm-unit{color:#a89268}
+  .esc-side .met-transport{flex-direction:row;margin-top:10px}
+  .esc-side .met-transport .btn{flex:1 1 110px;min-height:52px}
+  .esc-side .met-led{width:44px;height:44px;background:rgba(255,255,255,.06);border-color:rgba(242,179,61,.3);color:#f3e9d2}
+  .esc-side .met-led.level-2{color:#f2b33d;background:rgba(242,179,61,.14)}
+  .esc-side .met-led.level-0{color:#a89268}
+  .esc-side .met-sub-dot{background:rgba(255,255,255,.1);border-color:rgba(242,179,61,.3)}
+  .esc-side .met-counters{color:#c9b992;border-top-color:rgba(242,179,61,.18)}
+  .esc-side .met-counters b{color:#f3e9d2}
+  .esc-side .met-progress{background:rgba(0,0,0,.35);border-color:rgba(242,179,61,.25)}
+  .esc-side .met-preset-meta{color:#c9b992}
+  .esc-side .met-preset-item{border-top-color:rgba(242,179,61,.16)}
+  .esc-side input[type="text"]{background:rgba(0,0,0,.35);border-color:rgba(242,179,61,.3);color:#f3e9d2}
+  .esc-side label.fld{color:#c9b992}
+  .esc-side .seg-row .btn{flex:1 1 108px}
+  .esc-side .seg-row .btn small,.esc-side .met-quick .btn small{color:#a89268}
+  .esc-side .seg-row .btn[aria-pressed="true"] small,.esc-side .met-quick .btn[aria-pressed="true"] small{color:inherit}
+  .esc-side .met-form-grid{grid-template-columns:1fr 1fr}
+  .esc-side .status{color:#c9b992}
+  .esc-side .empty-box{color:#c9b992}
+  @media(max-width:900px){
+    .esc-layout{grid-template-columns:1fr}
+    .esc-side{position:static;max-height:none;overflow:visible}
+  }
+
   /* busca global (v1.5.9) */
   .gsearch-btn{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--amber-dim);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;vertical-align:middle}
   .gsearch-btn:hover{border-color:var(--amber)}
@@ -1048,7 +1083,7 @@
     </button>
     <button class="tab-btn" role="tab" id="tab-escalas" data-tab="escalas" aria-selected="false" aria-controls="panel-escalas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 10h16M4 15h16M4 20h16M8 3v18M16 3v18"/><circle cx="8" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="16" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>
-      <span>Escalas<span class="tab-sub">pentatônicas · desenhos</span></span>
+      <span>Escalas<span class="tab-sub">desenhos · metrônomo</span></span>
     </button>
     <button class="tab-btn" role="tab" id="tab-cursos" data-tab="cursos" aria-selected="false" aria-controls="panel-cursos">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5L10 9.5z" fill="currentColor" stroke="none"/></svg>
@@ -1119,7 +1154,7 @@
       <div class="card">
         <div class="ctl-head"><h3>Metrônomo</h3><span class="val"><span id="est-metro-bpm-value">100</span> BPM</span></div>
         <div class="leds" id="est-metro-leds" aria-hidden="true"></div>
-        <input type="range" id="est-metro-bpm" min="40" max="220" step="1" value="100" aria-label="BPM do metrônomo">
+        <input type="range" id="est-metro-bpm" min="20" max="300" step="1" value="100" aria-label="BPM do metrônomo">
         <div class="metro-row">
           <button class="btn btn-sm" id="est-metro-toggle" type="button" aria-pressed="false">Ligar</button>
           <button class="btn btn-sm" id="est-metro-tap" type="button">Tap tempo</button>
@@ -1128,9 +1163,9 @@
             <option value="3">3/4</option>
             <option value="6">6/8</option>
           </select>
-          <input type="number" id="est-metro-bpm-number" min="40" max="220" value="100" aria-label="BPM exato">
+          <input type="number" id="est-metro-bpm-number" min="20" max="300" value="100" aria-label="BPM exato">
         </div>
-        <p class="hint">Metrônomo simples. Treino completo: aba <strong>Metrônomo</strong>.</p>
+        <p class="hint">Sincronizado com o metrônomo completo (abas <strong>Metrônomo</strong> e <strong>Escalas</strong>): um por vez, ligar um desliga o outro.</p>
       </div>
       <div class="card">
         <div class="ctl-head"><h3>Volume geral</h3><span class="val" id="est-master-value">90%</span></div>
@@ -1584,6 +1619,186 @@
 
   <!-- ================= ESCALAS ================= -->
   <section class="panel" id="panel-escalas" role="tabpanel" aria-labelledby="tab-escalas" hidden>
+    <div class="esc-layout">
+      <aside class="est-side esc-side" aria-label="Metrônomo completo, sincronizado com as abas Metrônomo e Estúdio">
+        <h2 class="ajustes-head">Metrônomo completo</h2>
+        <p class="hint">O mesmo metrônomo da aba <strong>Metrônomo</strong>, sem sair das escalas: estado compartilhado e um clique por vez — ligar aqui desliga o do Estúdio, e vice-versa.</p>
+        <div class="dsp-grid">
+          <div class="card">
+            <div class="met-flash esc-met-flash" id="esc-met-flash" aria-hidden="true"><span id="esc-met-flash-num">–</span></div>
+            <div class="met-bpm-box">
+              <label class="fld" for="esc-met-bpm-input">Andamento</label>
+              <div class="met-bpm-row">
+                <input type="number" id="esc-met-bpm-input" min="20" max="300" step="1" value="100" aria-label="BPM exato, de 20 a 300">
+                <span class="met-bpm-unit">BPM</span>
+              </div>
+              <div class="met-step-row" role="group" aria-label="Ajustar BPM">
+                <button class="btn btn-sm" type="button" data-esc-met-step="-5">−5</button>
+                <button class="btn btn-sm" type="button" data-esc-met-step="-1">−1</button>
+                <button class="btn btn-sm" type="button" data-esc-met-step="1">+1</button>
+                <button class="btn btn-sm" type="button" data-esc-met-step="5">+5</button>
+              </div>
+            </div>
+            <input type="range" id="esc-met-bpm-slider" min="20" max="300" step="1" value="100" aria-label="BPM do metrônomo">
+            <div class="scale"><span>20</span><span>300 BPM</span></div>
+            <div class="met-quick" role="group" aria-label="BPM rápido por estilo">
+              <button class="btn" type="button" data-esc-met-quick="60" aria-pressed="false"><b>60</b><small>lento</small></button>
+              <button class="btn" type="button" data-esc-met-quick="80" aria-pressed="false"><b>80</b><small>moderado</small></button>
+              <button class="btn" type="button" data-esc-met-quick="100" aria-pressed="true"><b>100</b><small>andante</small></button>
+              <button class="btn" type="button" data-esc-met-quick="120" aria-pressed="false"><b>120</b><small>allegro</small></button>
+              <button class="btn" type="button" data-esc-met-quick="140" aria-pressed="false"><b>140</b><small>rápido</small></button>
+            </div>
+            <div class="met-transport">
+              <button class="btn btn-primary met-toggle" id="esc-met-toggle" type="button" aria-pressed="false">Ligar</button>
+              <button class="btn met-tap" id="esc-met-tap" type="button">Tap tempo <span class="met-tap-count" id="esc-met-tap-count" aria-hidden="true"></span></button>
+            </div>
+            <div class="met-leds" id="esc-met-leds" role="group" aria-label="Acentuação por batida"></div>
+            <p class="hint met-led-legend">Toque numa batida: <strong>forte</strong> · normal · <strong>muda</strong>.</p>
+            <div class="met-sub-dots" id="esc-met-sub-dots" aria-hidden="true"></div>
+            <div class="met-counters">
+              <span>Compasso <b id="esc-met-bar-count">—</b></span>
+              <span>Tempo <b id="esc-met-elapsed">0:00</b></span>
+              <span class="met-state" id="esc-met-state" role="status">Parado. Ajuste o BPM e toque em Ligar — ou marque o tempo no Tap tempo.</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Compasso</h3>
+            <div class="met-sig-row" role="group" aria-label="Compasso">
+              <button class="btn" type="button" data-esc-met-sig="2/4" aria-pressed="false">2/4</button>
+              <button class="btn" type="button" data-esc-met-sig="3/4" aria-pressed="false">3/4</button>
+              <button class="btn" type="button" data-esc-met-sig="4/4" aria-pressed="true">4/4</button>
+              <button class="btn" type="button" data-esc-met-sig="5/4" aria-pressed="false">5/4</button>
+              <button class="btn" type="button" data-esc-met-sig="6/8" aria-pressed="false">6/8</button>
+              <button class="btn" type="button" data-esc-met-sig="7/8" aria-pressed="false">7/8</button>
+              <button class="btn" type="button" data-esc-met-sig="9/8" aria-pressed="false">9/8</button>
+              <button class="btn" type="button" data-esc-met-sig="12/8" aria-pressed="false">12/8</button>
+              <button class="btn" type="button" data-esc-met-sig="custom" aria-pressed="false" style="font-family:var(--sans)">Personalizado</button>
+            </div>
+            <div class="met-custom-row" id="esc-met-custom-row" hidden>
+              <div>
+                <label class="fld" for="esc-met-custom-beats">Batidas por compasso (1–16)</label>
+                <input type="number" id="esc-met-custom-beats" min="1" max="16" step="1" value="5">
+              </div>
+              <div>
+                <label class="fld" for="esc-met-custom-denominator">Figura</label>
+                <select id="esc-met-custom-denominator" aria-label="Figura da batida">
+                  <option value="2">/2 mínima</option>
+                  <option value="4" selected>/4 semínima</option>
+                  <option value="8">/8 colcheia</option>
+                  <option value="16">/16 semicolcheia</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint">Em /8, cada clique é uma colcheia, acento a cada 3.</p>
+          </div>
+          <div class="card">
+            <h3>Subdivisão e som</h3>
+            <div class="seg-row" role="group" aria-label="Subdivisão">
+              <button class="btn" type="button" data-esc-met-sub="1" aria-pressed="true">Semínima<small>1 clique</small></button>
+              <button class="btn" type="button" data-esc-met-sub="2" aria-pressed="false">Colcheias<small>2 por tempo</small></button>
+              <button class="btn" type="button" data-esc-met-sub="3" aria-pressed="false">Tercinas<small>3 por tempo</small></button>
+              <button class="btn" type="button" data-esc-met-sub="4" aria-pressed="false">Semicolcheias<small>4 por tempo</small></button>
+            </div>
+            <div class="ctl-head" style="margin-top:14px">
+              <span class="pitch-fine-label" id="esc-met-swing-label">Swing (colcheias)</span>
+              <span class="val" id="esc-met-swing-value">0%</span>
+            </div>
+            <input type="range" id="esc-met-swing" min="0" max="50" step="1" value="0" aria-labelledby="esc-met-swing-label" disabled>
+            <div class="met-form-grid">
+              <div class="met-field">
+                <label class="fld" for="esc-met-sound">Timbre</label>
+                <select id="esc-met-sound">
+                  <option value="clique" selected>Clique</option>
+                  <option value="madeira">Madeira (bloco)</option>
+                  <option value="beep">Beep</option>
+                </select>
+              </div>
+              <div class="met-field">
+                <label class="fld" for="esc-met-volume">Volume <span class="val" id="esc-met-volume-value">80%</span></label>
+                <input type="range" id="esc-met-volume" min="0" max="1" step="0.01" value="0.8">
+              </div>
+            </div>
+            <div class="met-checks">
+              <label class="check-label" for="esc-met-flash-toggle">
+                <input type="checkbox" id="esc-met-flash-toggle" checked> Flash grande na batida
+              </label>
+              <label class="check-label" for="esc-met-keep-playing">
+                <input type="checkbox" id="esc-met-keep-playing" checked> Continuar tocando ao sair da aba
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Treino de velocidade (rampa)</h3>
+            <label class="check-label" for="esc-met-ramp-on">
+              <input type="checkbox" id="esc-met-ramp-on"> Ligar a rampa (começa no BPM inicial)
+            </label>
+            <div class="met-form-grid">
+              <div class="met-field">
+                <label class="fld" for="esc-met-ramp-from">BPM inicial</label>
+                <div class="met-field-row"><input type="number" id="esc-met-ramp-from" min="20" max="300" step="1" value="80"><span class="unit">BPM</span></div>
+              </div>
+              <div class="met-field">
+                <label class="fld" for="esc-met-ramp-to">BPM final (alvo)</label>
+                <div class="met-field-row"><input type="number" id="esc-met-ramp-to" min="20" max="300" step="1" value="120"><span class="unit">BPM</span></div>
+              </div>
+              <div class="met-field">
+                <label class="fld" for="esc-met-ramp-step">Subir de cada vez</label>
+                <div class="met-field-row"><input type="number" id="esc-met-ramp-step" min="1" max="20" step="1" value="2"><span class="unit">BPM</span></div>
+              </div>
+              <div class="met-field">
+                <label class="fld" for="esc-met-ramp-every">A cada</label>
+                <div class="met-field-row">
+                  <input type="number" id="esc-met-ramp-every" min="1" max="600" step="1" value="4">
+                  <select id="esc-met-ramp-unit" aria-label="Unidade do intervalo da rampa">
+                    <option value="compassos" selected>compassos</option>
+                    <option value="segundos">segundos</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="met-checks">
+              <label class="check-label" for="esc-met-ramp-pause">
+                <input type="checkbox" id="esc-met-ramp-pause"> 1 compasso de pausa a cada subida
+              </label>
+            </div>
+            <div class="met-progress" role="progressbar" aria-label="Progresso da rampa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="esc-met-ramp-progress">
+              <div class="met-progress-fill" id="esc-met-ramp-progress-fill"></div>
+            </div>
+            <p class="hint" id="esc-met-ramp-status" role="status">Rampa desligada. Ao ligar, o BPM vai para o inicial e sobe até o alvo, onde se mantém.</p>
+          </div>
+          <div class="card">
+            <h3>Silêncio programado</h3>
+            <label class="check-label" for="esc-met-silence-on">
+              <input type="checkbox" id="esc-met-silence-on"> Alternar som e silêncio
+            </label>
+            <div class="met-form-grid">
+              <div class="met-field">
+                <label class="fld" for="esc-met-silence-play">Tocar</label>
+                <div class="met-field-row"><input type="number" id="esc-met-silence-play" min="1" max="64" step="1" value="4"><span class="unit">compassos</span></div>
+              </div>
+              <div class="met-field">
+                <label class="fld" for="esc-met-silence-mute">Calar</label>
+                <div class="met-field-row"><input type="number" id="esc-met-silence-mute" min="1" max="64" step="1" value="2"><span class="unit">compassos</span></div>
+              </div>
+            </div>
+            <p class="hint">Toca os compassos audíveis e cala nos de silêncio, repetindo.</p>
+            <p class="hint" id="esc-met-silence-status" role="status">Silêncio programado desligado.</p>
+          </div>
+          <div class="card">
+            <h3>Presets salvos</h3>
+            <p class="hint">Os mesmos presets da aba Metrônomo.</p>
+            <div class="met-name-row">
+              <input type="text" id="esc-met-preset-name" placeholder="Nome do preset (ex.: Pentatônica Am…)" maxlength="80" autocomplete="off" aria-label="Nome do preset">
+              <button class="btn btn-primary" id="esc-met-preset-save" type="button">Salvar configuração</button>
+            </div>
+            <p class="status" id="esc-met-preset-status" role="status"></p>
+            <div id="esc-met-preset-list"></div>
+            <p class="empty-box" id="esc-met-preset-empty">Nenhum preset salvo ainda.</p>
+            <p class="kbd-hint">Teclado nesta aba: <kbd>Espaço</kbd> tap tempo · <kbd>L</kbd> ligar/parar · <kbd>↑</kbd>/<kbd>↓</kbd> BPM ±1 · <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> BPM ±5</p>
+          </div>
+        </div>
+      </aside>
+      <div class="esc-main">
     <div class="card esc-card">
       <div class="card-head">
         <h2>Escalas — desenhos no braço</h2>
@@ -1618,15 +1833,14 @@
       <div class="card-head"><h2>Treino</h2></div>
       <p class="hint" id="esc-treino-texto"></p>
       <div class="esc-train">
-        <label class="fld" for="esc-bpm">Metrônomo simples · <span id="esc-bpm-valor">80</span> bpm</label>
-        <input type="range" id="esc-bpm" min="40" max="180" step="1" value="80">
-        <button class="btn btn-sm" id="esc-click" type="button">Ligar clique</button>
+        <span class="fld">Andamento do painel · <span id="esc-bpm-valor">100</span> bpm</span>
         <button class="btn btn-sm btn-primary" id="esc-tocar" type="button">Ouvir subida e descida</button>
-        <button class="btn btn-sm btn-ghost" id="esc-abrir-metronomo" type="button">Metrônomo completo</button>
       </div>
       <p class="hint">Padrão: suba da 6ª para a 1ª corda e desça sem repetir a nota do topo, 1 nota por clique.
-        Comece devagar (60–80 bpm), palhetada alternada, e só aumente quando sair limpo 4 vezes seguidas.
+        Comece devagar (60–80 bpm no painel à esquerda), palhetada alternada, e só aumente quando sair limpo 4 vezes seguidas — a rampa do painel faz isso sozinha.
         Depois ligue os desenhos: suba num desenho e desça no seguinte.</p>
+    </div>
+      </div>
     </div>
   </section>
 
@@ -1912,7 +2126,7 @@
 
       <h3>Metrônomo de prática (aba Metrônomo)</h3>
       <ul>
-        <li>É um metrônomo completo, <strong>independente do metrônomo simples do Estúdio</strong> (que continua junto das faixas, com a compensação do atraso do tom/velocidade). Os dois podem até tocar ao mesmo tempo, mas o normal é usar um de cada vez.</li>
+        <li>É o metrônomo completo, com o mesmo painel também na <strong>lateral da aba Escalas</strong> (ao lado do desenho, para treinar sem trocar de aba) — é um metrônomo só, com estado compartilhado: mudar BPM, compasso, subdivisão, acentos, rampa ou volume num lugar muda no outro. O metrônomo simples do Estúdio continua junto das faixas, com a compensação do atraso do tom/velocidade, e compartilha BPM e compasso; <strong>um clique por vez</strong>: ligar qualquer um desliga o outro.</li>
         <li><strong>BPM de 20 a 300</strong> pelo controle deslizante, pelo número grande editável, pelos botões −5/−1/+1/+5, pelos presets rápidos (60, 80, 100, 120 e 140) ou pelo <strong>tap tempo</strong> (botão grande ou tecla <kbd>Espaço</kbd> com a aba ativa). Tudo muda <strong>ao vivo, sem reiniciar</strong> o compasso.</li>
         <li><strong>Compassos</strong> 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8, 12/8 e personalizado (1 a 16 batidas). Em /8 cada clique é uma colcheia no BPM escolhido, com acento a cada grupo de 3. Toque em cada batida numerada para alternar <strong>forte / normal / muda</strong>; o padrão automático acentua o primeiro tempo (e os grupos de 3 em /8).</li>
         <li><strong>Subdivisões</strong> semínima, colcheias, tercinas e semicolcheias, com <strong>swing de 0 a 50%</strong> nas colcheias (50% = tercina, o balanço do shuffle). <strong>Três timbres</strong> (clique, madeira/bloco e beep), volume próprio, acento mais agudo que o tempo normal, <strong>flash grande</strong> opcional na batida e <strong>contador de compassos</strong> e de tempo.</li>
@@ -1920,7 +2134,7 @@
         <li><strong>Silêncio programado:</strong> tocar N compassos e calar M (som, flash e LEDs), repetindo — para treinar o tempo interno e conferir se a volta cai no lugar. O contador de compassos continua durante o silêncio.</li>
         <li><strong>Presets nomeados</strong> guardam a configuração inteira neste navegador, neste endereço (mesmo salvamento da biblioteca), e a última configuração é restaurada ao abrir. <strong>Apagar tudo salvo</strong> no Estúdio apaga também os presets do metrônomo.</li>
         <li>Por padrão o metrônomo <strong>continua tocando ao sair da aba</strong> (ponto verde na aba Metrônomo indica que está ligado); desmarque a opção se preferir que ele pare ao trocar de aba. O botão Ligar/Parar fica sempre visível na aba.</li>
-        <li>Teclado na aba Metrônomo: <kbd>Espaço</kbd> tap tempo · <kbd>L</kbd> ligar/parar · <kbd>↑</kbd>/<kbd>↓</kbd> BPM ±1 · <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> BPM ±5. Os atalhos não agem enquanto você digita num campo.</li>
+        <li>Teclado nas abas Metrônomo e Escalas: <kbd>Espaço</kbd> tap tempo · <kbd>L</kbd> ligar/parar · <kbd>↑</kbd>/<kbd>↓</kbd> BPM ±1 · <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> BPM ±5. Os atalhos não agem enquanto você digita num campo.</li>
         <li><strong>Precisão:</strong> os cliques são agendados no relógio de áudio do navegador com antecedência (lookahead), acumulando intervalos exatos — sem a deriva de um temporizador comum. Com a aba do navegador oculta, a antecedência aumenta para o som não falhar.</li>
       </ul>
 
@@ -1979,7 +2193,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.5.9";
+const APP_VERSION = "1.6.0";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
@@ -2054,7 +2268,8 @@ function switchTab(name) {
   /* metrônomo de prática: por padrão continua tocando fora da aba
      (ponto verde na aba); se o usuário desligar essa opção, sair
      da aba para o metrônomo */
-  if (name !== "metronomo" && activeTab === "metronomo" && met.on && !met.keepPlaying) stopMet();
+  if (!["metronomo", "escalas"].includes(name) &&
+      ["metronomo", "escalas"].includes(activeTab) && met.on && !met.keepPlaying) stopMet();
   /* sair da aba Cursos pausa o vídeo e salva a posição na hora */
   if (name !== "cursos" && activeTab === "cursos") pauseCursoVideo();
   activeTab = name;
@@ -4234,6 +4449,7 @@ async function applyProjectData(data) {
       metro.beats = data.metro.compasso;
       $("est-metro-sig").value = String(metro.beats);
       renderLeds();
+      setMetSig(metro.beats === 6 ? "6/8" : metro.beats + "/4");
     }
     if (isFinite(data.metro.bpm)) setBpm(data.metro.bpm);
   }
@@ -5847,6 +6063,7 @@ function metroLedLoop() {
   }
 }
 function setMetro(on) {
+  if (on && met.on) stopMet(); /* um metrônomo por vez */
   metro.on = on;
   const btn = $("est-metro-toggle");
   btn.textContent = on ? "Desligar" : "Ligar";
@@ -5865,11 +6082,27 @@ function setMetro(on) {
   }
 }
 function setBpm(v) {
-  metro.bpm = clamp(Math.round(v) || 100, 40, 220);
+  metro.bpm = clamp(Math.round(v) || 100, 20, 300);
   $("est-metro-bpm").value = metro.bpm;
   $("est-metro-bpm-number").value = metro.bpm;
   $("est-metro-bpm-value").textContent = metro.bpm;
+  if (met.bpm !== metro.bpm) setMetBpm(metro.bpm); /* estado compartilhado */
   scheduleProjectSave();
+}
+/* espelha o metrônomo completo no simples do Estúdio (mesmo BPM;
+   compasso idem — o seletor dele só lista 3, 4 e 6, mas o motor
+   aceita qualquer número de batidas) */
+function syncEstMetroFromMet() {
+  metro.bpm = met.bpm;
+  $("est-metro-bpm").value = metro.bpm;
+  $("est-metro-bpm-number").value = metro.bpm;
+  $("est-metro-bpm-value").textContent = metro.bpm;
+  if (metro.beats !== met.beats) {
+    metro.beats = met.beats;
+    metro.beat = 0;
+    if ([3, 4, 6].includes(metro.beats)) $("est-metro-sig").value = String(metro.beats);
+    renderLeds();
+  }
 }
 $("est-metro-toggle").addEventListener("click", () => setMetro(!metro.on));
 $("est-metro-bpm").addEventListener("input", (e) => setBpm(parseInt(e.target.value, 10)));
@@ -5878,6 +6111,7 @@ $("est-metro-sig").addEventListener("change", (e) => {
   metro.beats = parseInt(e.target.value, 10);
   metro.beat = 0;
   renderLeds();
+  setMetSig(metro.beats === 6 ? "6/8" : metro.beats + "/4");
   scheduleProjectSave();
 });
 $("est-metro-tap").addEventListener("click", () => {
@@ -5927,6 +6161,11 @@ const met = {
 };
 let metSaveTimer = null;
 let metUserTouched = false;
+/* v1.6.0: o mesmo metrônomo completo aparece na aba Metrônomo
+   (ids met-*) e no painel lateral das Escalas (ids esc-met-*).
+   Um motor só (met), duas interfaces espelhadas. */
+const MET_UI_PREFIXES = ["met-", "esc-met-"];
+function metUiEach(fn) { MET_UI_PREFIXES.forEach(fn); }
 
 function metDefaultAccents(beats, denominator) {
   const arr = new Array(beats).fill(1);
@@ -6027,92 +6266,106 @@ async function restoreMet() {
 
 /* ---------- interface ---------- */
 function renderMetLeds() {
-  const box = $("met-leds");
-  box.innerHTML = "";
-  met.accents.forEach((level, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "met-led level-" + level + (i === met.litBeat && met.on ? " lit" : "");
-    b.textContent = String(i + 1);
-    b.setAttribute("aria-label", "Batida " + (i + 1) + ": " + MET_LEVEL_NAMES[level] +
-      ". Toque para alternar forte, normal ou muda.");
-    b.addEventListener("click", () => {
-      met.accents[i] = met.accents[i] === 2 ? 1 : met.accents[i] === 1 ? 0 : 2;
-      renderMetLeds();
-      scheduleMetSave();
+  metUiEach((pre) => {
+    const box = $(pre + "leds");
+    if (!box) return;
+    box.innerHTML = "";
+    met.accents.forEach((level, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "met-led level-" + level + (i === met.litBeat && met.on ? " lit" : "");
+      b.textContent = String(i + 1);
+      b.setAttribute("aria-label", "Batida " + (i + 1) + ": " + MET_LEVEL_NAMES[level] +
+        ". Toque para alternar forte, normal ou muda.");
+      b.addEventListener("click", () => {
+        met.accents[i] = met.accents[i] === 2 ? 1 : met.accents[i] === 1 ? 0 : 2;
+        renderMetLeds();
+        scheduleMetSave();
+      });
+      box.appendChild(b);
     });
-    box.appendChild(b);
   });
 }
 function renderMetSubDots() {
-  const box = $("met-sub-dots");
-  box.innerHTML = "";
-  if (met.subdivision < 2) return;
-  for (let i = 0; i < met.subdivision; i++) {
-    const d = document.createElement("span");
-    d.className = "met-sub-dot";
-    box.appendChild(d);
-  }
+  metUiEach((pre) => {
+    const box = $(pre + "sub-dots");
+    if (!box) return;
+    box.innerHTML = "";
+    if (met.subdivision < 2) return;
+    for (let i = 0; i < met.subdivision; i++) {
+      const d = document.createElement("span");
+      d.className = "met-sub-dot";
+      box.appendChild(d);
+    }
+  });
 }
 function updateMetRampUI() {
   const r = met.ramp;
   const pct = r.from === r.to ? 100 :
     clamp(Math.round((met.bpm - r.from) / (r.to - r.from) * 100), 0, 100);
-  $("met-ramp-progress-fill").style.width = pct + "%";
-  $("met-ramp-progress").setAttribute("aria-valuenow", String(pct));
-  const el = $("met-ramp-status");
+  let txt;
   if (!r.on) {
-    el.textContent = "Rampa desligada. Ao ligar, o BPM vai para o inicial e sobe até o alvo, onde se mantém.";
+    txt = "Rampa desligada. Ao ligar, o BPM vai para o inicial e sobe até o alvo, onde se mantém.";
   } else if (r.done) {
-    el.textContent = "Alvo atingido: " + r.to + " BPM — mantendo. Desligue e ligue a rampa (ou pare e ligue o metrônomo) para recomeçar do inicial.";
+    txt = "Alvo atingido: " + r.to + " BPM — mantendo. Desligue e ligue a rampa (ou pare e ligue o metrônomo) para recomeçar do inicial.";
   } else {
-    let txt = "Rampa: " + met.bpm + " → " + r.to + " BPM · " +
+    txt = "Rampa: " + met.bpm + " → " + r.to + " BPM · " +
       (r.to >= r.from ? "sobe" : "desce") + " " + r.step + " a cada " + r.every + " " + r.unit;
     if (met.on && r.unit === "compassos") {
       const falta = r.every - r.barsSince;
       txt += " · próximo passo em " + falta + (falta === 1 ? " compasso" : " compassos");
     }
     if (r.pause) txt += " · com 1 compasso de pausa a cada passo";
-    el.textContent = txt + ".";
+    txt += ".";
   }
+  metUiEach((pre) => {
+    $(pre + "ramp-progress-fill").style.width = pct + "%";
+    $(pre + "ramp-progress").setAttribute("aria-valuenow", String(pct));
+    $(pre + "ramp-status").textContent = txt;
+  });
 }
 function updateMetSilenceUI() {
   const si = met.silence;
-  const el = $("met-silence-status");
-  if (!si.on) { el.textContent = "Silêncio programado desligado."; return; }
-  el.textContent = "Ciclo: " + si.play + (si.play === 1 ? " compasso" : " compassos") +
-    " com som + " + si.mute + (si.mute === 1 ? " de silêncio" : " de silêncio") + ", repetindo.";
+  const txt = !si.on ? "Silêncio programado desligado."
+    : "Ciclo: " + si.play + (si.play === 1 ? " compasso" : " compassos") +
+      " com som + " + si.mute + (si.mute === 1 ? " de silêncio" : " de silêncio") + ", repetindo.";
+  metUiEach((pre) => { $(pre + "silence-status").textContent = txt; });
 }
 function syncMetUI() {
-  $("met-bpm-slider").value = met.bpm;
-  if (document.activeElement !== $("met-bpm-input")) $("met-bpm-input").value = met.bpm;
-  document.querySelectorAll("[data-met-quick]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metQuick, 10) === met.bpm)));
-  document.querySelectorAll("[data-met-sig]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.metSig === met.sig)));
-  $("met-custom-row").hidden = met.sig !== "custom";
-  $("met-custom-beats").value = met.customBeats;
-  $("met-custom-denominator").value = String(met.customDenominator);
-  document.querySelectorAll("[data-met-sub]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metSub, 10) === met.subdivision)));
-  $("met-swing").value = met.swing;
-  $("met-swing").disabled = met.subdivision !== 2;
-  $("met-swing-value").textContent = met.swing + "%";
-  $("met-sound").value = met.sound;
-  $("met-volume").value = met.volume;
-  $("met-volume-value").textContent = Math.round(met.volume * 100) + "%";
-  $("met-flash-toggle").checked = met.flash;
-  $("met-keep-playing").checked = met.keepPlaying;
-  $("met-ramp-on").checked = met.ramp.on;
-  $("met-ramp-from").value = met.ramp.from;
-  $("met-ramp-to").value = met.ramp.to;
-  $("met-ramp-step").value = met.ramp.step;
-  $("met-ramp-every").value = met.ramp.every;
-  $("met-ramp-unit").value = met.ramp.unit;
-  $("met-ramp-pause").checked = met.ramp.pause;
-  $("met-silence-on").checked = met.silence.on;
-  $("met-silence-play").value = met.silence.play;
-  $("met-silence-mute").value = met.silence.mute;
+  metUiEach((pre) => {
+    $(pre + "bpm-slider").value = met.bpm;
+    if (document.activeElement !== $(pre + "bpm-input")) $(pre + "bpm-input").value = met.bpm;
+    $(pre + "custom-row").hidden = met.sig !== "custom";
+    $(pre + "custom-beats").value = met.customBeats;
+    $(pre + "custom-denominator").value = String(met.customDenominator);
+    $(pre + "swing").value = met.swing;
+    $(pre + "swing").disabled = met.subdivision !== 2;
+    $(pre + "swing-value").textContent = met.swing + "%";
+    $(pre + "sound").value = met.sound;
+    $(pre + "volume").value = met.volume;
+    $(pre + "volume-value").textContent = Math.round(met.volume * 100) + "%";
+    $(pre + "flash-toggle").checked = met.flash;
+    $(pre + "keep-playing").checked = met.keepPlaying;
+    $(pre + "ramp-on").checked = met.ramp.on;
+    $(pre + "ramp-from").value = met.ramp.from;
+    $(pre + "ramp-to").value = met.ramp.to;
+    $(pre + "ramp-step").value = met.ramp.step;
+    $(pre + "ramp-every").value = met.ramp.every;
+    $(pre + "ramp-unit").value = met.ramp.unit;
+    $(pre + "ramp-pause").checked = met.ramp.pause;
+    $(pre + "silence-on").checked = met.silence.on;
+    $(pre + "silence-play").value = met.silence.play;
+    $(pre + "silence-mute").value = met.silence.mute;
+  });
+  document.querySelectorAll("[data-met-quick],[data-esc-met-quick]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metQuick || b.dataset.escMetQuick, 10) === met.bpm)));
+  document.querySelectorAll("[data-met-sig],[data-esc-met-sig]").forEach((b) =>
+    b.setAttribute("aria-pressed", String((b.dataset.metSig || b.dataset.escMetSig) === met.sig)));
+  document.querySelectorAll("[data-met-sub],[data-esc-met-sub]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metSub || b.dataset.escMetSub, 10) === met.subdivision)));
+  const escBpm = $("esc-bpm-valor");
+  if (escBpm) escBpm.textContent = met.bpm;
+  syncEstMetroFromMet();
   renderMetLeds();
   renderMetSubDots();
   updateMetRampUI();
@@ -6121,12 +6374,17 @@ function syncMetUI() {
 function setMetBpm(v, opts) {
   opts = opts || {};
   met.bpm = clamp(Math.round(v) || met.bpm, 20, 300);
-  $("met-bpm-slider").value = met.bpm;
-  if (opts.force || document.activeElement !== $("met-bpm-input")) {
-    $("met-bpm-input").value = met.bpm;
-  }
-  document.querySelectorAll("[data-met-quick]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metQuick, 10) === met.bpm)));
+  metUiEach((pre) => {
+    $(pre + "bpm-slider").value = met.bpm;
+    if (opts.force || document.activeElement !== $(pre + "bpm-input")) {
+      $(pre + "bpm-input").value = met.bpm;
+    }
+  });
+  document.querySelectorAll("[data-met-quick],[data-esc-met-quick]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(parseInt(b.dataset.metQuick || b.dataset.escMetQuick, 10) === met.bpm)));
+  const escBpm = $("esc-bpm-valor");
+  if (escBpm) escBpm.textContent = met.bpm;
+  syncEstMetroFromMet();
   if (met.ramp.on && !opts.fromRamp) met.ramp.done = met.bpm === met.ramp.to;
   if (met.on) $("tab-metronomo").title = "Metrônomo tocando a " + met.bpm + " BPM";
   updateMetRampUI();
@@ -6159,7 +6417,7 @@ function metStateText(ev) {
   return txt + ".";
 }
 function metFlashState(msg) {
-  $("met-state").textContent = msg;
+  metUiEach((pre) => { $(pre + "state").textContent = msg; });
   met.stateHoldUntil = performance.now() + 4000;
 }
 
@@ -6306,32 +6564,41 @@ function metScheduler() {
   pruneMetSources();
 }
 function showMetEvent(ev) {
-  const dots = $("met-sub-dots").children;
-  for (let i = 0; i < dots.length; i++) {
-    dots[i].classList.toggle("lit", ev.audible && i === ev.sub);
-  }
-  if (ev.sub > 0) return;
-  $("met-bar-count").textContent = String(ev.bar);
-  met.litBeat = ev.audible ? ev.beat : -1;
-  const leds = $("met-leds").children;
-  for (let i = 0; i < leds.length; i++) leds[i].classList.toggle("lit", i === met.litBeat);
-  const flash = $("met-flash");
-  clearTimeout(met.flashTimer);
-  if (!ev.audible) {
-    /* silêncio programado/pausa: sem flash nem número, para o
-       tempo interno trabalhar sozinho */
-    $("met-flash-num").textContent = "–";
-    flash.className = "met-flash is-silent";
-  } else {
-    $("met-flash-num").textContent = String(ev.beat + 1);
-    flash.className = "met-flash" + (met.flash ? (ev.accent === 2 ? " is-accent" : " is-normal") : "");
-    if (met.flash) {
-      const dur = clamp(60000 / met.bpm * 0.55, 60, 180);
-      met.flashTimer = setTimeout(() => { flash.className = "met-flash"; }, dur);
+  metUiEach((pre) => {
+    const dots = $(pre + "sub-dots").children;
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle("lit", ev.audible && i === ev.sub);
     }
+  });
+  if (ev.sub > 0) return;
+  met.litBeat = ev.audible ? ev.beat : -1;
+  clearTimeout(met.flashTimer);
+  metUiEach((pre) => {
+    $(pre + "bar-count").textContent = String(ev.bar);
+    const leds = $(pre + "leds").children;
+    for (let i = 0; i < leds.length; i++) leds[i].classList.toggle("lit", i === met.litBeat);
+    const flash = $(pre + "flash");
+    const base = pre === "esc-met-" ? "met-flash esc-met-flash" : "met-flash";
+    if (!ev.audible) {
+      /* silêncio programado/pausa: sem flash nem número, para o
+         tempo interno trabalhar sozinho */
+      $(pre + "flash-num").textContent = "–";
+      flash.className = base + " is-silent";
+    } else {
+      $(pre + "flash-num").textContent = String(ev.beat + 1);
+      flash.className = base + (met.flash ? (ev.accent === 2 ? " is-accent" : " is-normal") : "");
+    }
+  });
+  if (ev.audible && met.flash) {
+    const dur = clamp(60000 / met.bpm * 0.55, 60, 180);
+    met.flashTimer = setTimeout(() => {
+      $("met-flash").className = "met-flash";
+      $("esc-met-flash").className = "met-flash esc-met-flash";
+    }, dur);
   }
   if (performance.now() > met.stateHoldUntil) {
-    $("met-state").textContent = metStateText(ev);
+    const txt = metStateText(ev);
+    metUiEach((pre) => { $(pre + "state").textContent = txt; });
   }
   updateMetRampUI();
 }
@@ -6345,19 +6612,22 @@ function metVisualLoop() {
   const el = fmtClock(Math.max(0, now - met.startTime));
   if (el !== met.lastElapsed) {
     met.lastElapsed = el;
-    $("met-elapsed").textContent = el;
+    metUiEach((pre) => { $(pre + "elapsed").textContent = el; });
   }
   met.raf = requestAnimationFrame(metVisualLoop);
 }
 function updateMetPlayUI() {
-  const btn = $("met-toggle");
-  btn.textContent = met.on ? "Parar" : "Ligar";
-  btn.setAttribute("aria-pressed", String(met.on));
+  metUiEach((pre) => {
+    const btn = $(pre + "toggle");
+    btn.textContent = met.on ? "Parar" : "Ligar";
+    btn.setAttribute("aria-pressed", String(met.on));
+  });
   $("met-tab-dot").hidden = !met.on;
   $("tab-metronomo").title = met.on
     ? "Metrônomo tocando a " + met.bpm + " BPM" : "";
 }
 function startMet() {
+  if (metro.on) setMetro(false); /* um metrônomo por vez */
   ensureMetGain();
   met.on = true;
   met.bar = 1; met.beat = 0; met.sub = 0;
@@ -6381,8 +6651,10 @@ function startMet() {
   if (met.ramp.on && met.ramp.unit === "segundos") {
     met.ramp.nextAt = met.nextTime + met.ramp.every;
   }
-  $("met-bar-count").textContent = "1";
-  $("met-elapsed").textContent = "0:00";
+  metUiEach((pre) => {
+    $(pre + "bar-count").textContent = "1";
+    $(pre + "elapsed").textContent = "0:00";
+  });
   metScheduler();
   clearInterval(met.timer);
   met.timer = setInterval(metScheduler, 25);
@@ -6390,11 +6662,8 @@ function startMet() {
   metVisualLoop();
   updateMetPlayUI();
   updateMetRampUI();
-  if (metro.on) {
-    metFlashState("Tocando — atenção: o metrônomo simples do Estúdio também está ligado.");
-  } else {
-    $("met-state").textContent = metStateText({ bar: 1, audible: met.barAudible, rest: false });
-  }
+  const txt = metStateText({ bar: 1, audible: met.barAudible, rest: false });
+  metUiEach((pre) => { $(pre + "state").textContent = txt; });
 }
 function stopMet() {
   const wasOn = met.on;
@@ -6406,15 +6675,18 @@ function stopMet() {
   met.sources.length = 0;
   met.queue.length = 0;
   met.litBeat = -1;
-  Array.from($("met-leds").children).forEach((l) => l.classList.remove("lit"));
-  Array.from($("met-sub-dots").children).forEach((d) => d.classList.remove("lit"));
-  $("met-flash").className = "met-flash";
-  $("met-flash-num").textContent = "–";
+  metUiEach((pre) => {
+    Array.from($(pre + "leds").children).forEach((l) => l.classList.remove("lit"));
+    Array.from($(pre + "sub-dots").children).forEach((d) => d.classList.remove("lit"));
+    $(pre + "flash").className = pre === "esc-met-" ? "met-flash esc-met-flash" : "met-flash";
+    $(pre + "flash-num").textContent = "–";
+  });
   updateMetPlayUI();
   if (wasOn) {
-    $("met-state").textContent = met.bar > 0
+    const txt = met.bar > 0
       ? "Parado no compasso " + met.bar + ". Toque em Ligar para recomeçar do compasso 1."
       : "Parado.";
+    metUiEach((pre) => { $(pre + "state").textContent = txt; });
   }
   updateMetRampUI();
 }
@@ -6426,7 +6698,9 @@ function metTap() {
   met.taps = met.taps.filter((t) => now - t < 2500);
   met.taps.push(now);
   if (met.taps.length > 9) met.taps.shift();
-  $("met-tap-count").textContent = met.taps.length >= 2 ? "×" + met.taps.length : "";
+  metUiEach((pre) => {
+    $(pre + "tap-count").textContent = met.taps.length >= 2 ? "×" + met.taps.length : "";
+  });
   if (met.taps.length >= 2) {
     let soma = 0;
     for (let i = 1; i < met.taps.length; i++) soma += met.taps[i] - met.taps[i - 1];
@@ -6444,39 +6718,48 @@ function metPresetSummary(s) {
   return txt;
 }
 function renderMetPresets() {
-  const list = $("met-preset-list");
-  list.innerHTML = "";
-  $("met-preset-empty").hidden = met.presets.length > 0;
-  met.presets.forEach((preset, i) => {
-    const item = document.createElement("div");
-    item.className = "met-preset-item";
-    const main = document.createElement("div");
-    main.className = "met-preset-main";
-    const name = document.createElement("div");
-    name.className = "met-preset-name";
-    name.textContent = preset.name;
-    const meta = document.createElement("div");
-    meta.className = "met-preset-meta";
-    meta.textContent = metPresetSummary(preset.settings);
-    main.appendChild(name);
-    main.appendChild(meta);
-    const actions = document.createElement("div");
-    actions.className = "met-preset-actions";
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "btn btn-sm";
-    apply.textContent = "Aplicar";
-    apply.addEventListener("click", () => applyMetPreset(i));
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "btn btn-sm btn-ghost btn-danger-ghost";
-    del.textContent = "Excluir";
-    del.addEventListener("click", () => deleteMetPreset(i));
-    actions.appendChild(apply);
-    actions.appendChild(del);
-    item.appendChild(main);
-    item.appendChild(actions);
-    list.appendChild(item);
+  metUiEach((pre) => {
+    const list = $(pre + "preset-list");
+    list.innerHTML = "";
+    $(pre + "preset-empty").hidden = met.presets.length > 0;
+    met.presets.forEach((preset, i) => {
+      const item = document.createElement("div");
+      item.className = "met-preset-item";
+      const main = document.createElement("div");
+      main.className = "met-preset-main";
+      const name = document.createElement("div");
+      name.className = "met-preset-name";
+      name.textContent = preset.name;
+      const meta = document.createElement("div");
+      meta.className = "met-preset-meta";
+      meta.textContent = metPresetSummary(preset.settings);
+      main.appendChild(name);
+      main.appendChild(meta);
+      const actions = document.createElement("div");
+      actions.className = "met-preset-actions";
+      const apply = document.createElement("button");
+      apply.type = "button";
+      apply.className = "btn btn-sm";
+      apply.textContent = "Aplicar";
+      apply.addEventListener("click", () => applyMetPreset(i));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn btn-sm btn-ghost btn-danger-ghost";
+      del.textContent = "Excluir";
+      del.addEventListener("click", () => deleteMetPreset(i));
+      actions.appendChild(apply);
+      actions.appendChild(del);
+      item.appendChild(main);
+      item.appendChild(actions);
+      list.appendChild(item);
+    });
+  });
+}
+function metPresetStatus(txt, kind) {
+  metUiEach((pre) => {
+    const st = $(pre + "preset-status");
+    st.textContent = txt;
+    st.className = "status" + (kind ? " " + kind : "");
   });
 }
 function saveMetPreset(name) {
@@ -6495,9 +6778,7 @@ function applyMetPreset(i) {
   if (!preset) return;
   applyMetSettings(preset.settings, { rampJump: true });
   scheduleMetSave();
-  const st = $("met-preset-status");
-  st.textContent = "Preset “" + preset.name + "” aplicado: " + metPresetSummary(preset.settings) + ".";
-  st.className = "status ok";
+  metPresetStatus("Preset “" + preset.name + "” aplicado: " + metPresetSummary(preset.settings) + ".", "ok");
 }
 function deleteMetPreset(i) {
   const preset = met.presets[i];
@@ -6505,9 +6786,7 @@ function deleteMetPreset(i) {
   met.presets.splice(i, 1);
   renderMetPresets();
   scheduleMetSave();
-  const st = $("met-preset-status");
-  st.textContent = "Preset “" + preset.name + "” excluído.";
-  st.className = "status";
+  metPresetStatus("Preset “" + preset.name + "” excluído.");
 }
 function resetMetronome() {
   /* "Apagar tudo salvo" também apaga o metrônomo (mesma store) */
@@ -6521,11 +6800,13 @@ function resetMetronome() {
     silence: { on: false, play: 4, mute: 2 }
   });
   met.bar = 0;
-  $("met-bar-count").textContent = "—";
-  $("met-elapsed").textContent = "0:00";
-  $("met-state").textContent = "Parado. Ajuste o BPM e toque em Ligar — ou marque o tempo no Tap tempo.";
-  $("met-preset-name").value = "";
-  $("met-preset-status").textContent = "";
+  metUiEach((pre) => {
+    $(pre + "bar-count").textContent = "—";
+    $(pre + "elapsed").textContent = "0:00";
+    $(pre + "state").textContent = "Parado. Ajuste o BPM e toque em Ligar — ou marque o tempo no Tap tempo.";
+    $(pre + "preset-name").value = "";
+    $(pre + "preset-status").textContent = "";
+  });
   renderMetPresets();
 }
 
@@ -6581,11 +6862,16 @@ $("met-volume").addEventListener("input", (e) => {
 $("met-volume").addEventListener("change", previewMetSound);
 $("met-flash-toggle").addEventListener("change", (e) => {
   met.flash = e.target.checked;
-  if (!met.flash) $("met-flash").className = "met-flash";
+  if (!met.flash) {
+    $("met-flash").className = "met-flash";
+    $("esc-met-flash").className = "met-flash esc-met-flash";
+  }
+  syncMetUI();
   scheduleMetSave();
 });
 $("met-keep-playing").addEventListener("change", (e) => {
   met.keepPlaying = e.target.checked;
+  syncMetUI();
   scheduleMetSave();
 });
 function readMetRampInputs() {
@@ -6654,13 +6940,11 @@ $("met-preset-save").addEventListener("click", () => {
   const name = $("met-preset-name").value;
   const st = $("met-preset-status");
   if (saveMetPreset(name)) {
-    st.textContent = "Preset “" + name.trim() + "” salvo: " +
-      metPresetSummary(metSettingsSnapshot()) + ".";
-    st.className = "status ok";
-    $("met-preset-name").value = "";
+    metPresetStatus("Preset “" + name.trim() + "” salvo: " +
+      metPresetSummary(metSettingsSnapshot()) + ".", "ok");
+    metUiEach((pre) => { $(pre + "preset-name").value = ""; });
   } else {
-    st.textContent = "Dê um nome ao preset antes de salvar (ex.: o exercício ou a música).";
-    st.className = "status err";
+    metPresetStatus("Dê um nome ao preset antes de salvar (ex.: o exercício ou a música).", "err");
     $("met-preset-name").focus();
   }
 });
@@ -6668,11 +6952,101 @@ $("met-preset-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("met-preset-save").click(); }
 });
 
-/* atalhos — só na aba do Metrônomo e fora de campos de digitação.
+
+/* painel das Escalas (v1.6.0): mesmos controles, mesmo motor.
+   Campos compostos (rampa/silêncio) copiam o valor para o campo
+   gêmeo da aba Metrônomo e disparam o handler de lá, para a
+   lógica existir num lugar só; syncMetUI espelha de volta. */
+function escMetCopy(suffix, eventType) {
+  const from = $("esc-met-" + suffix), to = $("met-" + suffix);
+  if (from.type === "checkbox") to.checked = from.checked;
+  else to.value = from.value;
+  to.dispatchEvent(new Event(eventType, { bubbles: true }));
+}
+$("esc-met-toggle").addEventListener("click", () => { met.on ? stopMet() : startMet(); });
+$("esc-met-tap").addEventListener("click", metTap);
+$("esc-met-bpm-slider").addEventListener("input", (e) => setMetBpm(parseInt(e.target.value, 10)));
+$("esc-met-bpm-input").addEventListener("change", (e) => {
+  const v = parseInt(e.target.value, 10);
+  if (isFinite(v)) setMetBpm(v, { force: true });
+  else e.target.value = met.bpm;
+});
+document.querySelectorAll("[data-esc-met-step]").forEach((b) =>
+  b.addEventListener("click", () => setMetBpm(met.bpm + parseInt(b.dataset.escMetStep, 10))));
+document.querySelectorAll("[data-esc-met-quick]").forEach((b) =>
+  b.addEventListener("click", () => setMetBpm(parseInt(b.dataset.escMetQuick, 10))));
+document.querySelectorAll("[data-esc-met-sig]").forEach((b) =>
+  b.addEventListener("click", () => setMetSig(b.dataset.escMetSig)));
+["custom-beats", "custom-denominator", "swing", "sound",
+ "flash-toggle", "keep-playing"].forEach((suffix) =>
+  $("esc-met-" + suffix).addEventListener(
+    suffix === "swing" ? "input" : "change",
+    () => escMetCopy(suffix, suffix === "swing" ? "input" : "change")));
+$("esc-met-volume").addEventListener("input", () => escMetCopy("volume", "input"));
+$("esc-met-volume").addEventListener("change", () => escMetCopy("volume", "change"));
+document.querySelectorAll("[data-esc-met-sub]").forEach((b) =>
+  b.addEventListener("click", () => {
+    met.subdivision = parseInt(b.dataset.escMetSub, 10);
+    if (met.sub >= met.subdivision) met.sub = 0;
+    syncMetUI();
+    scheduleMetSave();
+  }));
+["ramp-from", "ramp-to", "ramp-step", "ramp-every", "ramp-unit", "ramp-pause"]
+  .forEach((suffix) => $("esc-met-" + suffix).addEventListener("change", () => {
+    ["ramp-from", "ramp-to", "ramp-step", "ramp-every", "ramp-unit", "ramp-pause"]
+      .forEach((s2) => {
+        const from = $("esc-met-" + s2), to = $("met-" + s2);
+        if (from.type === "checkbox") to.checked = from.checked;
+        else to.value = from.value;
+      });
+    $("met-" + suffix).dispatchEvent(new Event("change", { bubbles: true }));
+    syncMetUI();
+  }));
+$("esc-met-ramp-on").addEventListener("change", () => {
+  ["ramp-from", "ramp-to", "ramp-step", "ramp-every", "ramp-unit", "ramp-pause"]
+    .forEach((s2) => {
+      const from = $("esc-met-" + s2), to = $("met-" + s2);
+      if (from.type === "checkbox") to.checked = from.checked;
+      else to.value = from.value;
+    });
+  escMetCopy("ramp-on", "change");
+  syncMetUI();
+});
+["silence-play", "silence-mute"].forEach((suffix) =>
+  $("esc-met-" + suffix).addEventListener("change", () => {
+    ["silence-play", "silence-mute"].forEach((s2) => {
+      $("met-" + s2).value = $("esc-met-" + s2).value;
+    });
+    $("met-" + suffix).dispatchEvent(new Event("change", { bubbles: true }));
+    syncMetUI();
+  }));
+$("esc-met-silence-on").addEventListener("change", () => {
+  ["silence-play", "silence-mute"].forEach((s2) => {
+    $("met-" + s2).value = $("esc-met-" + s2).value;
+  });
+  escMetCopy("silence-on", "change");
+  syncMetUI();
+});
+$("esc-met-preset-save").addEventListener("click", () => {
+  const name = $("esc-met-preset-name").value;
+  if (saveMetPreset(name)) {
+    metPresetStatus("Preset “" + name.trim() + "” salvo: " +
+      metPresetSummary(metSettingsSnapshot()) + ".", "ok");
+    metUiEach((pre) => { $(pre + "preset-name").value = ""; });
+  } else {
+    metPresetStatus("Dê um nome ao preset antes de salvar (ex.: o exercício ou a música).", "err");
+    $("esc-met-preset-name").focus();
+  }
+});
+$("esc-met-preset-name").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("esc-met-preset-save").click(); }
+});
+
+/* atalhos — nas abas Metrônomo e Escalas, fora de campos de digitação.
    Espaço é tap tempo (não ligar/parar): em botão focado, o
    espaço continua acionando o botão, como o navegador espera. */
 document.addEventListener("keydown", (e) => {
-  if (activeTab !== "metronomo") return;
+  if (activeTab !== "metronomo" && activeTab !== "escalas") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!$("proc-overlay").hidden) return;
   const t = e.target;
@@ -9731,8 +10105,8 @@ const ESC_BOXES = [
   { desloc: 0, largura: 4 }, { desloc: 2, largura: 4 }, { desloc: 4, largura: 5 },
   { desloc: 7, largura: 4 }, { desloc: 9, largura: 4 }
 ];
-const escState = { escala: "pent-menor", tom: 9, desenho: 1, bpm: 80,
-  clickOn: false, clickTimer: null, audioCtx: null, tocando: false };
+const escState = { escala: "pent-menor", tom: 9, desenho: 1,
+  audioCtx: null, tocando: false };
 function escAtual() { return ESCALAS.find((e) => e.id === escState.escala) || ESCALAS[0]; }
 function escNomeNota(pc) {
   const bemol = [3, 5, 8, 10].includes(escState.tom);
@@ -9841,21 +10215,6 @@ function escClique(quando, acento) {
   osc.connect(gain).connect(ctx.destination);
   osc.start(quando); osc.stop(quando + 0.09);
 }
-function escPararClique() {
-  if (escState.clickTimer) clearInterval(escState.clickTimer);
-  escState.clickTimer = null;
-  escState.clickOn = false;
-  $("esc-click").textContent = "Ligar clique";
-}
-function escAlternarClique() {
-  if (escState.clickOn) { escPararClique(); return; }
-  escState.clickOn = true;
-  $("esc-click").textContent = "Desligar clique (" + escState.bpm + " bpm)";
-  let beat = 0;
-  const tick = () => { escClique(escAudio().currentTime, beat % 4 === 0); beat++; };
-  tick();
-  escState.clickTimer = setInterval(tick, 60000 / escState.bpm);
-}
 /* notas do desenho em ordem de altura (6ª→1ª corda, casa crescente) */
 function escSequencia() {
   const { notas } = escNotasNaJanela();
@@ -9870,8 +10229,9 @@ function escTocarSequencia() {
   const subida = seq.slice();
   const descida = seq.slice(0, -1).reverse();
   const todas = subida.concat(descida);
+  if (met.on) stopMet(); /* um clique por vez: a sequência traz o seu */
   const ctx = escAudio();
-  const passo = 60 / escState.bpm;
+  const passo = 60 / met.bpm; /* andamento do painel lateral */
   escState.tocando = true;
   $("esc-tocar").disabled = true;
   todas.forEach((n, i) => {
@@ -9919,14 +10279,7 @@ function escTocarSequencia() {
   });
   $("esc-nomes").addEventListener("change", renderEscalas);
   $("esc-graus").addEventListener("change", renderEscalas);
-  $("esc-bpm").addEventListener("input", (e) => {
-    escState.bpm = Number(e.target.value);
-    $("esc-bpm-valor").textContent = escState.bpm;
-    if (escState.clickOn) { escPararClique(); escAlternarClique(); }
-  });
-  $("esc-click").addEventListener("click", escAlternarClique);
   $("esc-tocar").addEventListener("click", escTocarSequencia);
-  $("esc-abrir-metronomo").addEventListener("click", () => switchTab("metronomo"));
   renderEscalas();
 })();
 /* Compartilhar o BGS (v1.5.4): link de download do exe + instruções
@@ -10001,8 +10354,8 @@ const GSEARCH_FUNCOES = [
   { titulo: "Importar do YouTube", sub: "aba Estúdio · colar link e separar", tab: "estudio", busca: "youtube importar baixar link video" },
   { titulo: "Biblioteca de músicas", sub: "aba Estúdio · músicas separadas salvas em disco", tab: "estudio", busca: "biblioteca musicas salvas abrir" },
   { titulo: "Velocidade, tom e loop A–B", sub: "aba Estúdio · painel à esquerda e zoom na onda", tab: "estudio", busca: "velocidade tom loop zoom onda trecho repetir" },
-  { titulo: "Metrônomo", sub: "aba Metrônomo · prática, rampa, tap, subdivisões", tab: "metronomo", busca: "metronomo bpm clique tap rampa pratica" },
-  { titulo: "Escalas e pentatônicas", sub: "aba Escalas · desenhos no braço, 12 tonalidades", tab: "escalas", busca: "escalas pentatonica desenhos braco" },
+  { titulo: "Metrônomo", sub: "abas Metrônomo e Escalas · prática, rampa, tap, subdivisões", tab: "metronomo", busca: "metronomo bpm clique tap rampa pratica escalas" },
+  { titulo: "Escalas e pentatônicas", sub: "aba Escalas · desenhos no braço, 12 tonalidades, metrônomo completo ao lado", tab: "escalas", busca: "escalas pentatonica desenhos braco metronomo" },
   { titulo: "Cursos em vídeo", sub: "aba Cursos · aulas e progresso salvo", tab: "cursos", busca: "cursos aulas videos progresso luthier" },
   { titulo: "Presets Zoom G1Xon", sub: "aba Presets · catálogo ToneLib, baixar patch", tab: "catalogo", busca: "presets zoom g1xon catalogo patch tonelib" },
   { titulo: "Afinador", sub: "aba Afinador · microfone, corda por corda", tab: "afinador", busca: "afinador afinar microfone cordas" },
