@@ -1097,6 +1097,30 @@
     .esc-side .dsp-grid{grid-template-columns:minmax(0,1fr)}
   }
   @media(max-width:540px){.est-side .dsp-grid{grid-template-columns:1fr}}
+
+  /* ---------- v1.6.2: caixas e campos legíveis nos painéis escuros ---------- */
+  .est-side{color-scheme:dark}
+  .est-side .check-label{
+    background:rgba(255,255,255,.06);border-color:rgba(242,179,61,.25);color:#f3e9d2;
+  }
+  .est-side .check-label:hover{background:rgba(255,255,255,.11);border-color:rgba(242,179,61,.45)}
+  .est-side input[type="checkbox"],.est-side input[type="radio"]{accent-color:var(--amber)}
+  .est-side input[type="text"],.est-side input[type="number"],.est-side input[type="url"],
+  .est-side select,.est-side textarea{
+    background:rgba(0,0,0,.35);border-color:rgba(242,179,61,.3);color:#f3e9d2;
+  }
+  .est-side input::placeholder,.est-side textarea::placeholder{color:#a89268;opacity:1}
+  .est-side select option{background:#2b2113;color:#f3e9d2}
+  .est-side label.fld,.est-side .unit,.est-side .status,.est-side .empty-box,
+  .est-side .kbd-hint,.est-side .met-state{color:#c9b992}
+  .est-side .status.err{color:#f87171}
+  .est-side .status.ok{color:#4ade80}
+  .est-side kbd{background:rgba(255,255,255,.08);border-color:rgba(242,179,61,.3);color:#f3e9d2}
+  .est-side .btn-primary{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+  .est-side .btn-primary:hover{background:var(--amber-hover);border-color:var(--amber-hover)}
+  .est-side .met-tap .met-tap-count{color:#f2b33d}
+  .est-side .met-preset-name{color:#f3e9d2}
+  .est-side a{color:#f2b33d}
 </style>
 </head>
 <body>
@@ -2284,7 +2308,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.6.2";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
