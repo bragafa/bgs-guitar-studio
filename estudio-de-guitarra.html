@@ -1006,6 +1006,97 @@
   .gsearch-empty{padding:18px 14px;color:var(--muted);font-size:14px}
   .gsearch-foot{padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
   @media(max-width:560px){.gsearch-btn kbd{display:none}.gsearch-overlay{padding-top:4vh}}
+
+  /* ---------- v1.6.1: painéis laterais compactos ---------- */
+  .est-layout,.esc-layout{grid-template-columns:256px minmax(0,1fr);gap:10px;margin-top:10px}
+  .est-side{padding:8px 8px 2px;border-radius:13px;font-size:13px;line-height:1.3}
+  .est-side .ajustes-head{font-size:14px;margin:0 1px 2px}
+  .est-side .dsp-grid{gap:6px;margin-top:6px}
+  .est-side .card{padding:8px;border-radius:11px}
+  .est-side .card h2{font-size:14px;margin-bottom:2px}
+  .est-side .card h3{font-size:11.5px;margin-bottom:4px;letter-spacing:.045em}
+  .est-side .hint{font-size:11.5px;line-height:1.3;margin-top:4px}
+  .est-side .val{font-size:13px}
+  .est-side .ctl-head{gap:6px}
+  .est-side #est-pitch-value{font-size:12.5px}
+  .est-side .pitch-fine-label{font-size:11.5px}
+  .est-side .pitch-fine-head{margin-top:7px;padding-top:6px}
+  .est-side .btn{min-height:32px;padding:4px 8px;border-radius:8px;font-size:12.5px;gap:5px}
+  .est-side .btn-sm{min-height:32px;padding:4px 7px}
+  .est-side .preset-row{gap:4px;margin-top:3px}
+  .est-side .preset-row .btn{min-height:32px;padding:4px 6px;font-size:12.5px}
+  .est-side input[type="text"],.est-side input[type="number"],.est-side select{
+    min-height:32px;padding:3px 7px;border-radius:8px;font-size:13px
+  }
+  .est-side input[type="range"]{height:26px}
+  .est-side input[type="range"]::-webkit-slider-thumb{width:18px;height:18px}
+  .est-side input[type="range"]::-moz-range-thumb{width:18px;height:18px}
+  .est-side .scale{font-size:11px;margin-top:-3px}
+  .est-side label.fld{font-size:11.5px;margin-bottom:2px}
+  .est-side .status{font-size:12px;margin-top:4px}
+  .est-side .empty-box{font-size:12.5px;padding:4px 0 1px}
+  .est-side .kbd-hint{font-size:11.5px;line-height:1.35;margin-top:6px}
+  .est-side kbd{font-size:11px;padding:0 4px}
+  /* Estúdio */
+  .est-side .leds{gap:6px;min-height:18px;margin:3px 0 0}
+  .est-side .led{width:13px;height:13px}
+  .est-side .metro-row{gap:5px;margin-top:4px}
+  .est-side .metro-row select{flex:1 1 82px;min-width:0}
+  .est-side .metro-row input[type="number"]{width:62px}
+  /* Escalas: metrônomo completo */
+  .esc-side .esc-met-flash{width:56px;height:56px;font-size:27px;margin:0 auto 3px;border-width:1.5px}
+  .esc-side .met-bpm-row{gap:5px}
+  .esc-side .met-bpm-row input[type="number"]{font-size:40px;line-height:1.05;padding:0 1px}
+  .esc-side .met-bpm-unit{font-size:12px}
+  .esc-side .met-step-row{gap:4px;margin-top:5px;flex-wrap:nowrap}
+  .esc-side .met-step-row .btn{min-width:0;flex:1 1 0;padding-left:3px;padding-right:3px}
+  .esc-side .met-quick{gap:4px;margin-top:3px;flex-wrap:nowrap}
+  .esc-side .met-quick .btn{flex:1 1 0;min-width:0;padding:4px 2px;line-height:1.15}
+  .esc-side .met-quick .btn b{font-size:14px}
+  .esc-side .met-quick .btn small{font-size:10px}
+  .esc-side .met-transport{gap:5px;margin-top:6px}
+  .esc-side .met-transport .btn{flex:1 1 96px;min-height:36px;padding:5px 8px}
+  .esc-side .met-toggle{font-size:14.5px}
+  .esc-side .met-tap{font-size:13px}
+  .esc-side .met-tap .met-tap-count{font-size:11.5px}
+  .esc-side .met-leds{gap:6px;margin-top:8px}
+  .esc-side .met-led{width:34px;height:34px;font-size:14px;border-width:1.5px}
+  .esc-side .met-led.level-0::after{left:6px;right:6px}
+  .esc-side .met-sub-dots{gap:5px;min-height:9px;margin-top:6px}
+  .esc-side .met-sub-dot{width:8px;height:8px}
+  .esc-side .met-counters{gap:3px 14px;margin-top:7px;padding-top:7px;font-size:12.5px}
+  .esc-side .met-state{min-height:0;line-height:1.3}
+  .esc-side .met-sig-row{gap:4px}
+  .esc-side .met-sig-row .btn{flex:1 1 44px;min-height:32px;padding:4px 5px}
+  .esc-side .met-custom-row{gap:7px;margin-top:7px}
+  .esc-side .met-custom-row>div{flex:1 1 96px;min-width:0}
+  .esc-side .met-custom-row input[type="number"],.esc-side .met-custom-row select{width:100%}
+  .esc-side .seg-row{gap:4px}
+  .esc-side .seg-row .btn{flex:1 1 96px;padding:4px 4px;line-height:1.2}
+  .esc-side .seg-row .btn small{font-size:10.5px}
+  .esc-side .met-form-grid{gap:7px 9px;margin-top:7px}
+  .esc-side .met-field-row{gap:4px}
+  .esc-side .met-field-row input[type="number"]{width:58px;min-width:0}
+  .esc-side .met-field-row .unit{font-size:11.5px}
+  .esc-side .met-checks{gap:5px;margin-top:7px}
+  .esc-side .check-label{min-height:32px;padding:4px 7px;gap:7px;border-radius:8px;font-size:12.5px;line-height:1.25}
+  .esc-side .check-label input[type="checkbox"]{width:17px;height:17px}
+  .esc-side .met-progress{height:8px;margin-top:7px}
+  .esc-side .met-name-row{gap:5px;margin-top:6px}
+  .esc-side .met-name-row input[type="text"]{flex:1 1 150px}
+  .esc-side .met-name-row .btn{flex:1 1 128px}
+  .esc-side .met-preset-item{gap:5px 8px;padding:7px 5px}
+  .esc-side .met-preset-main{flex-basis:150px}
+  .esc-side .met-preset-name{font-size:13.5px}
+  .esc-side .met-preset-meta{font-size:11.5px;margin-top:1px}
+  .esc-side .met-preset-actions{gap:5px}
+  @media(max-width:900px){
+    .est-layout,.esc-layout{grid-template-columns:1fr}
+    .est-side,.esc-side{position:static;max-height:none;overflow:visible}
+    .est-side .dsp-grid{grid-template-columns:repeat(2,1fr)}
+    .esc-side .dsp-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:540px){.est-side .dsp-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2193,7 +2284,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
