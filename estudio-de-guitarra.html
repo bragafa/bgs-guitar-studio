@@ -203,6 +203,10 @@
   .loop-info{font-family:var(--mono);font-size:14px;color:var(--muted)}
   .loop-info b{color:var(--teal);font-weight:600}
   .loop-drag-hint{flex-basis:100%;font-size:13px;color:var(--faint);margin:0}
+  .wave-zoom{display:inline-flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .wave-zoom .zoom-label{font-size:13px;color:var(--muted)}
+  .wave-zoom-info{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:118px}
+  .wave-zoom .btn[disabled]{opacity:.45;cursor:default}
 
   .dsp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
   @media(max-width:540px){.dsp-grid{grid-template-columns:1fr}}
@@ -1196,7 +1200,7 @@
 
     <div class="card">
       <div class="wave-box">
-        <canvas id="est-wave" tabindex="0" role="slider" aria-label="Posição na música. Arraste as marcações A e B, a região do loop ou a barra de reprodução com o mouse ou o dedo. Use as setas para avançar ou voltar 5 segundos." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00.0 de 0:00.0"></canvas>
+        <canvas id="est-wave" tabindex="0" role="slider" aria-label="Posição na música. Arraste as marcações A e B, a região do loop ou a barra de reprodução com o mouse ou o dedo. Use as setas para avançar ou voltar 5 segundos. Teclas mais e menos ampliam e reduzem o zoom da onda; zero mostra a música inteira." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00.0 de 0:00.0"></canvas>
         <div class="wave-empty" id="est-wave-empty">
           <span>Nenhuma faixa carregada.</span>
           <span>Carregue os stems ou a demo para ver a forma de onda.</span>
@@ -1208,7 +1212,14 @@
         <button class="btn btn-sm" id="est-loop-toggle" type="button" aria-pressed="false">Loop A–B</button>
         <button class="btn btn-sm btn-ghost" id="est-loop-clear" type="button">Limpar loop</button>
         <span class="loop-info" id="est-loop-info">loop não marcado</span>
-        <p class="loop-drag-hint">Arraste A, B, o meio do loop ou a barra de reprodução. Clique simples busca.</p>
+        <span class="wave-zoom" role="group" aria-label="Zoom da forma de onda">
+          <span class="zoom-label">Zoom</span>
+          <button class="btn btn-sm" id="est-zoom-out" type="button" aria-label="Diminuir zoom da forma de onda" title="Diminuir zoom">−</button>
+          <button class="btn btn-sm" id="est-zoom-in" type="button" aria-label="Aumentar zoom da forma de onda" title="Aumentar zoom">+</button>
+          <button class="btn btn-sm btn-ghost" id="est-zoom-full" type="button">Música inteira</button>
+          <span class="wave-zoom-info" id="est-zoom-info">música inteira</span>
+        </span>
+        <p class="loop-drag-hint">Arraste A, B, o meio do loop ou a barra de reprodução. Clique simples busca. Roda do mouse sobre a onda amplia ao redor do cursor, para marcar o trecho exato.</p>
       </div>
     </div>
 
@@ -1929,7 +1940,7 @@
    do atalho da área de trabalho ("BGS v<versão> - Braga's Guitar Studio")
    e com a do ícone do atalho/exe (versão em preto no canto superior
    esquerdo do âmbar, igual ao logo interno). */
-const APP_VERSION = "1.5.7";
+const APP_VERSION = "1.5.8";
 document.querySelectorAll("[data-app-version]").forEach((el) => {
   el.textContent = "v" + APP_VERSION;
   if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Versão " + APP_VERSION);
@@ -1948,6 +1959,7 @@ const normText = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLow
 
 /* ---------------- tema (sessão; padrão = sistema) ---------------- */
 let waveColors = null;
+let waveView = null; /* zoom da onda: {start, span} em segundos; null = música inteira */
 function refreshWaveColors() {
   const cs = getComputedStyle(document.documentElement);
   const v = (n) => cs.getPropertyValue(n).trim();
@@ -4893,9 +4905,10 @@ $("est-clear-saved-yes").addEventListener("click", () => clearSavedProject());
 
 /* ---------- waveform ---------- */
 function refreshWaveformData() {
+  waveView = null; /* música nova: volta a mostrar a música inteira */
   const longest = est.tracks.reduce((a, t) => (!a || t.buffer.duration > a.buffer.duration ? t : a), null);
   if (!longest) { est.peaks = null; drawWaveform(); return; }
-  const bins = 1400, buf = longest.buffer;
+  const bins = 4200, buf = longest.buffer;
   const ch0 = buf.getChannelData(0);
   const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
   const per = Math.max(1, Math.floor(ch0.length / bins));
@@ -4918,6 +4931,43 @@ function refreshWaveformData() {
 let waveDrag = null;
 let waveHover = null;
 const LOOP_MIN = 0.2;
+/* Zoom da onda: todas as conversões tempo<->pixel passam por waveRange/waveTimeToX. */
+const WAVE_MIN_SPAN = 2;
+function waveRange(dur) {
+  if (!dur) return { start: 0, span: 0 };
+  if (!waveView || waveView.span >= dur) return { start: 0, span: dur };
+  const span = clamp(waveView.span, Math.min(WAVE_MIN_SPAN, dur), dur);
+  return { start: clamp(waveView.start, 0, Math.max(0, dur - span)), span };
+}
+function waveSetView(start, span) {
+  const dur = estDuration();
+  if (!dur || span >= dur * 0.999) waveView = null;
+  else {
+    const sp = clamp(span, Math.min(WAVE_MIN_SPAN, dur), dur);
+    waveView = { start: clamp(start, 0, Math.max(0, dur - sp)), span: sp };
+  }
+  updateWaveZoomUI();
+  drawWaveform();
+}
+function waveZoomAt(centerTime, factor) {
+  const dur = estDuration();
+  if (!dur) return;
+  const r = waveRange(dur);
+  const span = clamp(r.span * factor, Math.min(WAVE_MIN_SPAN, dur), dur);
+  const ratio = r.span ? clamp((centerTime - r.start) / r.span, 0, 1) : 0.5;
+  waveSetView(centerTime - ratio * span, span);
+}
+function updateWaveZoomUI() {
+  const info = $("est-zoom-info"); if (!info) return;
+  const dur = estDuration(), r = waveRange(dur);
+  const zoomed = dur > 0 && r.span < dur * 0.999;
+  info.textContent = zoomed
+    ? fmtTime(r.start) + "–" + fmtTime(r.start + r.span) + " (" + fmtNum(r.span, r.span < 10 ? 1 : 0) + " s)"
+    : "música inteira";
+  $("est-zoom-out").disabled = !zoomed;
+  $("est-zoom-full").disabled = !zoomed;
+  $("est-zoom-in").disabled = !dur || r.span <= Math.min(WAVE_MIN_SPAN, dur) + 0.001;
+}
 function drawWaveform() {
   const canvas = $("est-wave");
   if (!canvas) return;
@@ -4933,34 +4983,63 @@ function drawWaveform() {
   g.clearRect(0, 0, w, h);
   g.fillStyle = waveColors.bg; g.fillRect(0, 0, w, h);
   const L = est.loop;
+  const view = waveRange(dur);
+  /* com zoom e tocando, a janela acompanha o playhead (exceto arrastando) */
+  if (dur > 0 && waveView && est.playing && !waveDrag) {
+    const posNow = currentPosition();
+    if (posNow < view.start || posNow > view.start + view.span * 0.92) {
+      waveView.start = clamp(posNow - view.span * 0.08, 0, Math.max(0, dur - view.span));
+      view.start = waveView.start;
+      updateWaveZoomUI();
+    }
+  }
+  const t2x = (t) => view.span ? ((t - view.start) / view.span) * w : 0;
   if (dur > 0 && L.a !== null && L.b !== null) {
     g.fillStyle = L.enabled ? waveColors.loopOn : waveColors.loop;
-    g.fillRect((L.a / dur) * w, 0, ((L.b - L.a) / dur) * w, h);
+    const lx = t2x(L.a);
+    g.fillRect(lx, 0, t2x(L.b) - lx, h);
   }
   if (est.peaks && dur > 0) {
-    const mid = h / 2, n = est.peaks.length, bw = w / n;
+    const mid = h / 2, n = est.peaks.length;
     const pos = currentPosition();
-    for (let i = 0; i < n; i++) {
-      const x = i * bw;
-      const amp = Math.max(1.5, est.peaks[i] * (h / 2 - 8));
-      g.fillStyle = (i / n) * dur <= pos ? waveColors.played : waveColors.bar;
-      g.fillRect(x, mid - amp, Math.max(1, bw - 0.4), amp * 2);
+    /* uma coluna de 2px por vez, com o pico máximo dos bins dela:
+       nítido tanto na música inteira quanto ampliado */
+    for (let x = 0; x < w; x += 2) {
+      const t0 = view.start + (x / w) * view.span;
+      const t1 = view.start + ((x + 2) / w) * view.span;
+      let i0 = Math.floor((t0 / dur) * n), i1 = Math.ceil((t1 / dur) * n);
+      i0 = clamp(i0, 0, n - 1); i1 = clamp(Math.max(i1, i0 + 1), 1, n);
+      let peak = 0;
+      for (let i = i0; i < i1; i++) if (est.peaks[i] > peak) peak = est.peaks[i];
+      const amp = Math.max(1.5, peak * (h / 2 - 8));
+      g.fillStyle = t0 <= pos ? waveColors.played : waveColors.bar;
+      g.fillRect(x, mid - amp, 1.6, amp * 2);
+    }
+    if (waveView) {
+      g.fillStyle = waveColors.cursor; g.globalAlpha = 0.65;
+      g.font = "11px " + getComputedStyle(document.body).fontFamily;
+      g.textAlign = "left"; g.textBaseline = "top";
+      g.fillText(fmtTime(view.start) + " – " + fmtTime(view.start + view.span), 6, 5);
+      g.globalAlpha = 1; g.textBaseline = "alphabetic";
     }
   }
   if (dur > 0) {
     /* playhead (barra de reprodução) por baixo das alças A/B */
-    const px = (currentPosition() / dur) * w;
+    const px = t2x(currentPosition());
     const playActive = (waveDrag && waveDrag.type === "seek") || waveHover === "seek";
-    g.fillStyle = waveColors.cursor;
-    g.fillRect(px - (playActive ? 1.5 : 1), 0, playActive ? 3 : 2, h);
-    /* alça do playhead embaixo, para pegar e arrastar */
-    g.beginPath(); g.arc(clamp(px, 8, w - 8), h - 12, playActive ? 8 : 7, 0, Math.PI * 2); g.fill();
-    g.fillStyle = waveColors.bg;
-    g.beginPath(); g.arc(clamp(px, 8, w - 8), h - 12, 2.6, 0, Math.PI * 2); g.fill();
+    if (px >= -4 && px <= w + 4) {
+      g.fillStyle = waveColors.cursor;
+      g.fillRect(px - (playActive ? 1.5 : 1), 0, playActive ? 3 : 2, h);
+      /* alça do playhead embaixo, para pegar e arrastar */
+      g.beginPath(); g.arc(clamp(px, 8, w - 8), h - 12, playActive ? 8 : 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = waveColors.bg;
+      g.beginPath(); g.arc(clamp(px, 8, w - 8), h - 12, 2.6, 0, Math.PI * 2); g.fill();
+    }
     /* marcadores A/B: linha + alça com a letra no topo (pegada larga) */
     ["a", "b"].forEach((k) => {
       if (L[k] === null) return;
-      const x = (L[k] / dur) * w;
+      const x = t2x(L[k]);
+      if (x < -30 || x > w + 30) return;
       const active = (waveDrag && waveDrag.type === k) || waveHover === k;
       g.fillStyle = waveColors.teal;
       g.fillRect(x - (active ? 2 : 1), 0, active ? 4 : 2, h);
@@ -4982,7 +5061,8 @@ function wavePointer(ev) {
   const rect = $("est-wave").getBoundingClientRect();
   const dur = estDuration();
   const x = ev.clientX - rect.left;
-  return { rect, dur, x, time: dur ? clamp(x / rect.width, 0, 1) * dur : 0 };
+  const view = waveRange(dur);
+  return { rect, dur, x, view, time: dur ? view.start + clamp(x / rect.width, 0, 1) * view.span : 0 };
 }
 /* O que está sob o ponteiro: marcador/playhead com pegada ≥24px
    (vence o mais próximo), senão a região do loop, senão busca. */
@@ -4990,11 +5070,19 @@ function waveHit(ev) {
   const p = wavePointer(ev);
   if (!p.dur || !p.rect.width) return { type: null, ...p };
   const L = est.loop;
-  const pxOf = (t) => (t / p.dur) * p.rect.width;
+  const pxOf = (t) => ((t - p.view.start) / p.view.span) * p.rect.width;
   const candidates = [];
-  if (L.a !== null) candidates.push({ type: "a", dist: Math.abs(p.x - pxOf(L.a)) });
-  if (L.b !== null) candidates.push({ type: "b", dist: Math.abs(p.x - pxOf(L.b)) });
-  candidates.push({ type: "seek", dist: Math.abs(p.x - pxOf(currentPosition())) });
+  const addCand = (type, t) => {
+    const px = pxOf(t);
+    if (px >= -14 && px <= p.rect.width + 14) candidates.push({ type, dist: Math.abs(p.x - px) });
+  };
+  if (L.a !== null) addCand("a", L.a);
+  if (L.b !== null) addCand("b", L.b);
+  addCand("seek", currentPosition());
+  if (!candidates.length) {
+    if (L.a !== null && L.b !== null && p.time > L.a && p.time < L.b) return { type: "region", ...p };
+    return { type: "seek", ...p };
+  }
   candidates.sort((m, n) => m.dist - n.dist);
   if (candidates[0].dist <= 14) return { type: candidates[0].type, ...p };
   if (L.a !== null && L.b !== null && p.time > L.a && p.time < L.b) return { type: "region", ...p };
@@ -5075,7 +5163,7 @@ $("est-wave").addEventListener("pointermove", (ev) => {
       /* só destaca playhead/marcador quando perto da linha */
       const hover = (hit.type === "a" || hit.type === "b" || hit.type === "region") ? hit.type
         : (hit.type === "seek" && hit.dur &&
-           Math.abs(hit.x - (currentPosition() / hit.dur) * hit.rect.width) <= 14) ? "seek" : null;
+           Math.abs(hit.x - ((currentPosition() - hit.view.start) / hit.view.span) * hit.rect.width) <= 14) ? "seek" : null;
       canvas.style.cursor = waveCursorFor(hit.type, false);
       if (hover !== waveHover) { waveHover = hover; drawWaveform(); }
     }
@@ -5137,6 +5225,25 @@ $("est-wave").addEventListener("pointercancel", (ev) => waveDragEnd(ev, true));
 $("est-wave").addEventListener("pointerleave", () => {
   if (!waveDrag && waveHover !== null) { waveHover = null; drawWaveform(); }
 });
+/* roda do mouse sobre a onda: amplia/reduz ao redor do cursor */
+$("est-wave").addEventListener("wheel", (ev) => {
+  if (!estDuration()) return;
+  ev.preventDefault();
+  const p = wavePointer(ev);
+  const factor = clamp(Math.exp(ev.deltaY * 0.0016), 0.5, 2);
+  waveZoomAt(p.time, factor);
+}, { passive: false });
+$("est-zoom-in").addEventListener("click", () => {
+  const dur = estDuration(); if (!dur) return;
+  const r = waveRange(dur), pos = currentPosition();
+  waveZoomAt(pos >= r.start && pos <= r.start + r.span ? pos : r.start + r.span / 2, 0.5);
+});
+$("est-zoom-out").addEventListener("click", () => {
+  const dur = estDuration(); if (!dur) return;
+  const r = waveRange(dur);
+  waveZoomAt(r.start + r.span / 2, 2);
+});
+$("est-zoom-full").addEventListener("click", () => waveSetView(0, estDuration()));
 function updateWaveAria() {
   const c = $("est-wave"), dur = estDuration(), pos = currentPosition();
   c.setAttribute("aria-valuemax", String(Math.round(dur * 10) / 10));
@@ -5151,6 +5258,9 @@ $("est-wave").addEventListener("keydown", (e) => {
   else if (e.key === "PageUp") { e.preventDefault(); e.stopPropagation(); seekTo(currentPosition() + 30); }
   else if (e.key === "Home") { e.preventDefault(); e.stopPropagation(); seekTo(0); }
   else if (e.key === "End") { e.preventDefault(); e.stopPropagation(); seekTo(estDuration()); }
+  else if (e.key === "+" || e.key === "=") { e.preventDefault(); e.stopPropagation(); waveZoomAt(currentPosition(), 0.5); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); e.stopPropagation(); const r = waveRange(estDuration()); waveZoomAt(r.start + r.span / 2, 2); }
+  else if (e.key === "0") { e.preventDefault(); e.stopPropagation(); waveSetView(0, estDuration()); }
 });
 window.addEventListener("resize", () => drawWaveform());
 
